@@ -1,4 +1,5 @@
 import { Link, router } from '@inertiajs/react';
+import { Eye, Printer, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import Pagination from '../../components/Pagination';
 import StatusBadge from '../../components/StatusBadge';
@@ -140,18 +141,22 @@ export default function InformesImpresora({ informes, impresoras, filters, tipos
                                         <StatusBadge status={inf.estado_equipo} />
                                     </td>
                                     <td className="px-3 py-2.5">{inf.tecnico_nombre ?? '—'}</td>
-                                    <td className="space-x-1.5 px-3 py-2.5 text-right whitespace-nowrap">
+                                    <td className="space-x-1 px-3 py-2.5 text-right whitespace-nowrap">
                                         <Link
                                             href={`/admin/informes-impresora/${inf.id}`}
-                                            className="rounded-lg border border-slate-200 px-2.5 py-1 font-semibold text-slate-700"
+                                            title="Ver informe"
+                                            aria-label="Ver informe"
+                                            className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
                                         >
-                                            Ver
+                                            <Eye className="h-3.5 w-3.5" />
                                         </Link>
                                         <Link
                                             href={`/admin/informes-impresora/${inf.id}/imprimir`}
-                                            className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 font-semibold text-amber-800"
+                                            title="Imprimir"
+                                            aria-label="Imprimir"
+                                            className="inline-flex items-center justify-center rounded-lg border border-amber-200 bg-amber-50 p-1.5 text-amber-800 transition hover:bg-amber-100"
                                         >
-                                            Imprimir
+                                            <Printer className="h-3.5 w-3.5" />
                                         </Link>
                                         <button
                                             type="button"
@@ -160,9 +165,11 @@ export default function InformesImpresora({ informes, impresoras, filters, tipos
                                                     router.delete(`/admin/informes-impresora/${inf.id}`);
                                                 }
                                             }}
-                                            className="rounded-lg border border-rose-200 px-2.5 py-1 font-semibold text-rose-700"
+                                            title="Eliminar"
+                                            aria-label="Eliminar"
+                                            className="inline-flex items-center justify-center rounded-lg border border-rose-200 p-1.5 text-rose-700 transition hover:bg-rose-50"
                                         >
-                                            Eliminar
+                                            <Trash2 className="h-3.5 w-3.5" />
                                         </button>
                                     </td>
                                 </tr>

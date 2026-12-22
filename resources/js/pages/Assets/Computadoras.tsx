@@ -1,4 +1,5 @@
 import { Form, Link, router } from '@inertiajs/react';
+import { Eye, FileText, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
@@ -222,22 +223,28 @@ export default function Computadoras({
                                         <button
                                             type="button"
                                             onClick={() => setViewing(eq)}
-                                            className="rounded-lg border border-slate-200 px-2 py-1 font-semibold text-slate-700 hover:bg-slate-100"
+                                            title="Ver detalle"
+                                            aria-label="Ver detalle"
+                                            className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
                                         >
-                                            Ver
+                                            <Eye className="h-3.5 w-3.5" />
                                         </button>
                                         <Link
                                             href={`/admin/computadoras/${eq.id}/hoja-vida`}
-                                            className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 font-semibold text-amber-800 hover:bg-amber-100"
+                                            title="Hoja de vida"
+                                            aria-label="Hoja de vida"
+                                            className="inline-flex items-center justify-center rounded-lg border border-amber-200 bg-amber-50 p-1.5 text-amber-800 transition hover:bg-amber-100"
                                         >
-                                            Hoja Vida
+                                            <FileText className="h-3.5 w-3.5" />
                                         </Link>
                                         <button
                                             type="button"
                                             onClick={() => setEditing(eq)}
-                                            className="rounded-lg border border-slate-200 px-2 py-1 font-semibold text-slate-700 hover:bg-slate-100"
+                                            title="Editar"
+                                            aria-label="Editar"
+                                            className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
                                         >
-                                            Editar
+                                            <Pencil className="h-3.5 w-3.5" />
                                         </button>
                                         <button
                                             type="button"
@@ -246,9 +253,11 @@ export default function Computadoras({
                                                     router.delete(`/admin/computadoras/${eq.id}`);
                                                 }
                                             }}
-                                            className="rounded-lg border border-rose-200 px-2 py-1 font-semibold text-rose-700 hover:bg-rose-50"
+                                            title="Eliminar"
+                                            aria-label="Eliminar"
+                                            className="inline-flex items-center justify-center rounded-lg border border-rose-200 p-1.5 text-rose-700 transition hover:bg-rose-50"
                                         >
-                                            Eliminar
+                                            <Trash2 className="h-3.5 w-3.5" />
                                         </button>
                                     </td>
                                 </tr>

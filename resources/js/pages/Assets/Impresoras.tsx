@@ -1,4 +1,5 @@
 import { Form, Link, router } from '@inertiajs/react';
+import { FilePlus2, FileText, History, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
@@ -188,28 +189,36 @@ export default function Impresoras({
                                     <td className="space-x-1 px-3 py-2.5 text-right whitespace-nowrap">
                                         <Link
                                             href={`/admin/impresoras/${imp.id}/informes/create`}
-                                            className="rounded-lg border border-sky-200 bg-sky-50 px-2 py-1 font-semibold text-sky-800"
+                                            title="Nuevo informe"
+                                            aria-label="Nuevo informe"
+                                            className="inline-flex items-center justify-center rounded-lg border border-sky-200 bg-sky-50 p-1.5 text-sky-800 transition hover:bg-sky-100"
                                         >
-                                            + Informe
+                                            <FilePlus2 className="h-3.5 w-3.5" />
                                         </Link>
                                         <Link
                                             href={`/admin/impresoras/${imp.id}/informes/historial`}
-                                            className="rounded-lg border border-slate-200 px-2 py-1 font-semibold text-slate-700"
+                                            title="Historial de informes"
+                                            aria-label="Historial de informes"
+                                            className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
                                         >
-                                            Informes
+                                            <History className="h-3.5 w-3.5" />
                                         </Link>
                                         <Link
                                             href={`/admin/impresoras/${imp.id}/hoja-vida`}
-                                            className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 font-semibold text-amber-800"
+                                            title="Hoja de vida"
+                                            aria-label="Hoja de vida"
+                                            className="inline-flex items-center justify-center rounded-lg border border-amber-200 bg-amber-50 p-1.5 text-amber-800 transition hover:bg-amber-100"
                                         >
-                                            Hoja Vida
+                                            <FileText className="h-3.5 w-3.5" />
                                         </Link>
                                         <button
                                             type="button"
                                             onClick={() => setEditing(imp)}
-                                            className="rounded-lg border border-slate-200 px-2 py-1 font-semibold text-slate-700"
+                                            title="Editar"
+                                            aria-label="Editar"
+                                            className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
                                         >
-                                            Editar
+                                            <Pencil className="h-3.5 w-3.5" />
                                         </button>
                                         <button
                                             type="button"
@@ -218,9 +227,11 @@ export default function Impresoras({
                                                     router.delete(`/admin/impresoras/${imp.id}`);
                                                 }
                                             }}
-                                            className="rounded-lg border border-rose-200 px-2 py-1 font-semibold text-rose-700"
+                                            title="Eliminar"
+                                            aria-label="Eliminar"
+                                            className="inline-flex items-center justify-center rounded-lg border border-rose-200 p-1.5 text-rose-700 transition hover:bg-rose-50"
                                         >
-                                            Eliminar
+                                            <Trash2 className="h-3.5 w-3.5" />
                                         </button>
                                     </td>
                                 </tr>

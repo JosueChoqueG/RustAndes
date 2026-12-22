@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { Eye, Printer } from 'lucide-react';
 import StatusBadge from '../../components/StatusBadge';
 import AdminLayout from '../../layouts/AdminLayout';
 import type { Impresora, InformeImpresora } from '../../types';
@@ -88,18 +89,22 @@ export default function ImpresoraInformesHistorial({ impresora, informes, estadi
                                     <StatusBadge status={inf.estado_equipo} />
                                 </td>
                                 <td className="px-3 py-2.5">{inf.tecnico_nombre ?? '—'}</td>
-                                <td className="space-x-2 px-3 py-2.5 text-right">
+                                <td className="space-x-1 px-3 py-2.5 text-right whitespace-nowrap">
                                     <Link
                                         href={`/admin/informes-impresora/${inf.id}`}
-                                        className="rounded-lg border border-slate-200 px-2.5 py-1 font-semibold"
+                                        title="Ver informe"
+                                        aria-label="Ver informe"
+                                        className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
                                     >
-                                        Ver
+                                        <Eye className="h-3.5 w-3.5" />
                                     </Link>
                                     <Link
                                         href={`/admin/informes-impresora/${inf.id}/imprimir`}
-                                        className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 font-semibold text-amber-800"
+                                        title="Imprimir"
+                                        aria-label="Imprimir"
+                                        className="inline-flex items-center justify-center rounded-lg border border-amber-200 bg-amber-50 p-1.5 text-amber-800 transition hover:bg-amber-100"
                                     >
-                                        Imprimir
+                                        <Printer className="h-3.5 w-3.5" />
                                     </Link>
                                 </td>
                             </tr>

@@ -1,4 +1,5 @@
 import { Form, Link, router } from '@inertiajs/react';
+import { Monitor, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
@@ -126,19 +127,23 @@ export default function Responsables({ responsables, oficinas, cargos, filters }
                                             ? `${item.oficina.nombre_oficina ?? ''} · ${item.oficina.agencia?.nombre_agencia ?? ''}`
                                             : '—'}
                                     </td>
-                                    <td className="space-x-1.5 px-3 py-2.5 text-right whitespace-nowrap">
+                                    <td className="space-x-1 px-3 py-2.5 text-right whitespace-nowrap">
                                         <Link
                                             href={`/responsables/${item.id}`}
-                                            className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 font-semibold text-amber-800"
+                                            title="Ver activos asignados"
+                                            aria-label="Ver activos asignados"
+                                            className="inline-flex items-center justify-center rounded-lg border border-amber-200 bg-amber-50 p-1.5 text-amber-800 transition hover:bg-amber-100"
                                         >
-                                            Activos
+                                            <Monitor className="h-3.5 w-3.5" />
                                         </Link>
                                         <button
                                             type="button"
                                             onClick={() => setEditing(item)}
-                                            className="rounded-lg border border-slate-200 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100"
+                                            title="Editar"
+                                            aria-label="Editar"
+                                            className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
                                         >
-                                            Editar
+                                            <Pencil className="h-3.5 w-3.5" />
                                         </button>
                                         <button
                                             type="button"
@@ -147,9 +152,11 @@ export default function Responsables({ responsables, oficinas, cargos, filters }
                                                     router.delete(`/responsables/${item.id}`);
                                                 }
                                             }}
-                                            className="rounded-lg border border-rose-200 px-2.5 py-1 font-semibold text-rose-700 hover:bg-rose-50"
+                                            title="Eliminar"
+                                            aria-label="Eliminar"
+                                            className="inline-flex items-center justify-center rounded-lg border border-rose-200 p-1.5 text-rose-700 transition hover:bg-rose-50"
                                         >
-                                            Eliminar
+                                            <Trash2 className="h-3.5 w-3.5" />
                                         </button>
                                     </td>
                                 </tr>
