@@ -4,9 +4,12 @@ import {
     Building2,
     Monitor,
     Printer,
+    ShieldCheck,
     TrendingUp,
+    Users,
     Wrench,
 } from 'lucide-react';
+import PeruMap from '../components/PeruMap';
 import StatusBadge from '../components/StatusBadge';
 import AdminLayout from '../layouts/AdminLayout';
 import type { Mantenimiento } from '../types';
@@ -40,6 +43,12 @@ interface Props {
     mantenimientos_recientes: Mantenimiento[];
 }
 
+const ROLE_SUMMARY = [
+    { name: 'Administrador TI', desc: 'Control total de inventario, usuarios y auditoría', badge: 'Full Access' },
+    { name: 'Técnico Soporte', desc: 'Mantenimientos, informes e incidencias TI', badge: 'Operativo' },
+    { name: 'Auditor / Consulta', desc: 'Solo lectura de reportes y hojas de vida', badge: 'Lectura' },
+];
+
 export default function Dashboard({
     kpis,
     equipos_por_estado,
@@ -70,9 +79,7 @@ export default function Dashboard({
                         </span>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium">
-                        <span className="text-emerald-700">
-                            ● {kpis.equipos_operativos} Oper.
-                        </span>
+                        <span className="text-emerald-700">● {kpis.equipos_operativos} Oper.</span>
                         <span className="text-amber-700">● {kpis.equipos_observacion} Obs.</span>
                         <span className="text-rose-700">● {kpis.equipos_baja} Baja</span>
                     </div>
@@ -96,10 +103,8 @@ export default function Dashboard({
                         </span>
                     </div>
                     <div className="mt-3 text-xs text-slate-500">
-                        <strong className="text-slate-700">{kpis.total_termicas}</strong> térmicas
-                        POS ·{' '}
-                        <strong className="text-slate-700">{kpis.total_contabilletes}</strong>{' '}
-                        contadoras
+                        <strong className="text-slate-700">{kpis.total_termicas}</strong> térmicas POS ·{' '}
+                        <strong className="text-slate-700">{kpis.total_contabilletes}</strong> contadoras
                     </div>
                 </Link>
 
@@ -157,17 +162,21 @@ export default function Dashboard({
                 </div>
             </div>
 
-            <div className="mt-6 grid gap-6 lg:grid-cols-3">
-                <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+            <div className="mt-6 grid gap-6 lg:grid-cols-12">
+                <div className="lg:col-span-7">
+                    <PeruMap totalAgencias={kpis.total_agencias} />
+                </div>
+
+                <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs lg:col-span-5">
                     <div className="flex items-center justify-between">
                         <h2 className="font-display text-sm font-bold text-slate-800">
                             Tendencia de Mantenimientos
                         </h2>
                         <TrendingUp className="h-4 w-4 text-amber-600" />
                     </div>
-                    <div className="mt-5 flex h-44 items-end justify-between gap-2 pt-4">
+                    <div className="mt-5 flex h-56 items-end justify-between gap-2 pt-4">
                         {tendencia.map((item) => {
-                            const pct = Math.max(8, Math.round((item.total / maxTendencia) * 100));
+                            const pct = Math.max(10, Math.round((item.total / maxTendencia) * 100));
                             return (
                                 <div
                                     key={item.label}
@@ -178,7 +187,7 @@ export default function Dashboard({
                                     </span>
                                     <div
                                         style={{ height: `${pct}%` }}
-                                        className="w-full max-w-9 rounded-t-lg bg-linear-to-t from-[#9f3f04] to-[#f4a261] transition-all group-hover:brightness-110"
+                                        className="w-full max-w-10 rounded-t-xl bg-linear-to-t from-[#9f3f04] to-[#f4a261] transition-all group-hover:brightness-110"
                                     />
                                     <span className="text-[11px] font-medium text-slate-500">
                                         {item.label}
@@ -188,7 +197,9 @@ export default function Dashboard({
                         })}
                     </div>
                 </section>
+            </div>
 
+            <div className="mt-6 grid gap-6 lg:grid-cols-3">
                 <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
                     <h2 className="font-display text-sm font-bold text-slate-800">
                         Computadoras por Estado
@@ -245,6 +256,37 @@ export default function Dashboard({
                         ))}
                     </div>
                 </section>
+
+                <section
+                    id="roles-permisos"
+                    className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs"
+                >
+                    <div className="flex items-center justify-between">
+                        <h2 className="font-display text-sm font-bold text-slate-800">
+                            Roles & Permisos
+                        </h2>
+                        <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                    </div>
+                    <div className="mt-4 space-y-2.5">
+                        {ROLE_SUMMARY.map((role) => (
+                            <div
+                                key={role.name}
+                                className="rounded-xl border border-slate-100 bg-slate-50/70 p-3"
+                            >
+                                <div className="flex items-center justify-between">
+                                    <span className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                                        <Users className="h-3.5 w-3.5 text-amber-600" />
+                                        {role.name}
+                                    </span>
+                                    <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-slate-200">
+                                        {role.badge}
+                                    </span>
+                                </div>
+                                <p className="mt-1 text-[11px] text-slate-500">{role.desc}</p>
+                            </div>
+                        ))}
+                    </div>
+                </section>
             </div>
 
             <section className="mt-6 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
@@ -285,10 +327,10 @@ export default function Dashboard({
                             )}
                             {mantenimientos_recientes.map((m) => (
                                 <tr key={m.id} className="transition hover:bg-slate-50">
-                                    <td className="px-3 py-2.5 whitespace-nowrap font-mono text-[11px] text-slate-600">
+                                    <td className="px-3 py-2.5 font-mono text-[11px] whitespace-nowrap text-slate-600">
                                         {m.fecha_mantenimiento}
                                     </td>
-                                    <td className="px-3 py-2.5 font-medium capitalize text-slate-900">
+                                    <td className="px-3 py-2.5 font-medium text-slate-900 capitalize">
                                         {m.mantenible_type} #{m.mantenible_id}
                                     </td>
                                     <td className="px-3 py-2.5">
