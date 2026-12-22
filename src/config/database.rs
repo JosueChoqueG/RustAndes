@@ -7,8 +7,12 @@ fn database(env: &Env) -> Database {
 
     database
         .add_connection(
-            "postgres",
-            ConnectionConfig::new("postgres://postgres@127.0.0.1/laravel"),
+            "mysql",
+            ConnectionConfig::new("mysql://root@127.0.0.1:3306/db_andespc").time_precision(0),
+        )
+        .add_connection(
+            "sqlite",
+            ConnectionConfig::new("sqlite::memory:").time_precision(0),
         )
         .apply_env(env);
 

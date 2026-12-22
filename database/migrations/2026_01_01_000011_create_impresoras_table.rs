@@ -1,0 +1,81 @@
+use laravel::db::Transaction;
+
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
+    tx.schema()
+        .create("impresoras", |table| {
+            table.id();
+            table
+                .foreign_id("oficina_id")
+                .references("oficinas")
+                .cascade_on_delete()
+                .cascade_on_update();
+            table.string("tipo_impresora").length(50);
+            table
+                .foreign_id("marca_id")
+                .nullable()
+                .references("marcas")
+                .null_on_delete()
+                .cascade_on_update();
+            table
+                .foreign_id("modelo_id")
+                .nullable()
+                .references("modelos")
+                .null_on_delete()
+                .cascade_on_update();
+            table.date("fecha_adquisicion").nullable();
+            table.string("serie_impresora").length(20).unique();
+            table
+                .foreign_id("responsable_id")
+                .nullable()
+                .references("responsables")
+                .null_on_delete();
+            table
+                .enumeration(
+                    "tipo_conexion",
+                    [
+                        "USB",
+                        "WIFI",
+                        "ETHERNET",
+                        "WIFI-DIRECT",
+                        "SERIAL",
+                        "WI-FI",
+                        "BLUETOOTH",
+                    ],
+                )
+                .nullable()
+                .default("ETHERNET");
+            table.string("nombre_host").length(50).nullable();
+            table.string("direccion_ip").length(45).nullable().index();
+            table
+                .enumeration(
+                    "estado_impresora",
+                    [
+                        "Operativo",
+                        "Operativo con Observacion",
+                        "En mantenimiento",
+                        "Fuera de servicio",
+                        "Baja",
+                    ],
+                )
+                .nullable()
+                .default("Operativo")
+                .index();
+            table
+                .tiny_integer("estado_activo_id")
+                .unsigned()
+                .nullable()
+                .references("estados_activo")
+                .null_on_delete()
+                .cascade_on_update();
+            table.string("velocidad_impresion").length(15).nullable();
+            table.string("modelo_consumible").length(20).nullable();
+            table.string("tipo_consumible").length(20).nullable();
+            table.integer("cantidad_impresion").nullable();
+            table.integer("capacidad_impresion").nullable();
+            table.integer("cantidad_escaneo").nullable();
+            table.integer("cantidad_mantenimientos").unsigned().default(0);
+            table.integer("cantidad_fallos").unsigned().default(0);
+            table.timestamps();
+        })
+        .await
+}
