@@ -9,13 +9,7 @@ interface ModalProps {
     maxWidth?: 'md' | 'lg' | '2xl' | '4xl';
 }
 
-export default function Modal({
-    open,
-    title,
-    onClose,
-    children,
-    maxWidth = '2xl',
-}: ModalProps) {
+export default function Modal({ open, title, onClose, children, maxWidth = '2xl' }: ModalProps) {
     useEffect(() => {
         if (!open) return;
         const onKey = (e: KeyboardEvent) => {
@@ -36,20 +30,20 @@ export default function Modal({
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"
+            className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"
             role="dialog"
             aria-modal="true"
         >
             <div
-                className={`relative max-h-[92vh] w-full ${widthClass} flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl ring-1 ring-slate-900/5`}
+                className={`animate-scale-in relative max-h-[92vh] w-full ${widthClass} flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl ring-1 ring-slate-900/5`}
             >
-                <div className="flex items-center justify-between border-b border-white/10 bg-linear-to-r from-[#0d1b2a] to-[#1d2d44] px-5 py-3.5 text-white">
+                <div className="theme-header flex items-center justify-between border-b border-white/10 px-5 py-3.5 text-white">
                     <h3 className="font-display text-base font-bold tracking-wide">{title}</h3>
                     <button
                         type="button"
                         onClick={onClose}
                         aria-label="Cerrar modal"
-                        className="rounded-lg p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
+                        className="rounded-lg p-1.5 text-slate-200 transition hover:rotate-90 hover:bg-white/15 hover:text-white"
                     >
                         <X className="h-4 w-4" />
                     </button>

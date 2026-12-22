@@ -22,27 +22,20 @@ export default function PeruMap({ totalAgencias }: { totalAgencias: number }) {
     const [active, setActive] = useState<RegionNode>(PERU_REGIONS[3]);
 
     return (
-        <div
-            id="mapa-peru"
-            className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs"
-        >
-            <div className="mb-4 flex items-center justify-between">
+        <div id="mapa-peru" className="card-interactive rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h2 className="font-display text-sm font-bold text-slate-800">
-                        Mapa de Sedes · Perú
-                    </h2>
-                    <p className="text-xs text-slate-500">
-                        Cobertura regional ({totalAgencias} agencias registradas)
-                    </p>
+                    <h2 className="font-display text-sm font-bold text-slate-800">Mapa de Sedes · Perú</h2>
+                    <p className="text-xs text-slate-500">Cobertura regional ({totalAgencias} agencias registradas)</p>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
-                    <MapPin className="h-3 w-3" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-all">
+                    <MapPin className="h-3.5 w-3.5" style={{ color: active.color }} />
                     {active.name}
                 </span>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-12 sm:items-center">
-                <div className="relative flex justify-center rounded-xl bg-slate-50 p-3 sm:col-span-6">
+                <div className="relative flex justify-center rounded-xl bg-slate-50/90 p-3 sm:col-span-6">
                     <svg
                         viewBox="0 0 320 340"
                         className="h-60 w-auto drop-shadow-xs"
@@ -54,13 +47,14 @@ export default function PeruMap({ totalAgencias }: { totalAgencias: number }) {
                             stroke="#94a3b8"
                             strokeWidth="2"
                             strokeLinejoin="round"
+                            className="transition-colors duration-300"
                         />
                         {PERU_REGIONS.map((region) => {
                             const isSelected = active.id === region.id;
                             return (
                                 <g
                                     key={region.id}
-                                    className="cursor-pointer transition-transform"
+                                    className="cursor-pointer"
                                     onMouseEnter={() => setActive(region)}
                                     onClick={() => setActive(region)}
                                 >
@@ -68,18 +62,19 @@ export default function PeruMap({ totalAgencias }: { totalAgencias: number }) {
                                         <circle
                                             cx={region.x}
                                             cy={region.y}
-                                            r="14"
+                                            r="12"
                                             fill={region.color}
-                                            opacity="0.22"
+                                            className="animate-pulse-ring"
                                         />
                                     )}
                                     <circle
                                         cx={region.x}
                                         cy={region.y}
-                                        r={isSelected ? '7' : '5'}
+                                        r={isSelected ? '7.5' : '5'}
                                         fill={region.color}
                                         stroke="#ffffff"
                                         strokeWidth="2"
+                                        className="transition-all duration-200"
                                     />
                                 </g>
                             );
@@ -95,15 +90,17 @@ export default function PeruMap({ totalAgencias }: { totalAgencias: number }) {
                                 key={region.id}
                                 type="button"
                                 onClick={() => setActive(region)}
-                                className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-xs transition ${
+                                className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-xs transition-all duration-200 ${
                                     isSelected
-                                        ? 'border-amber-300 bg-amber-50/70 font-semibold text-slate-900 shadow-2xs'
-                                        : 'border-slate-100 bg-slate-50/60 text-slate-600 hover:bg-slate-100'
+                                        ? 'translate-x-1 border-slate-300 bg-slate-100/90 font-semibold text-slate-900 shadow-2xs'
+                                        : 'border-slate-100 bg-slate-50/60 text-slate-600 hover:translate-x-0.5 hover:bg-slate-100/70'
                                 }`}
                             >
                                 <span className="flex items-center gap-2">
                                     <span
-                                        className="h-2.5 w-2.5 rounded-full"
+                                        className={`h-2.5 w-2.5 rounded-full transition-transform ${
+                                            isSelected ? 'scale-125' : ''
+                                        }`}
                                         style={{ backgroundColor: region.color }}
                                     />
                                     {region.name}

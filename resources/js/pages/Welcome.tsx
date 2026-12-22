@@ -71,9 +71,9 @@ export default function Welcome({ authenticated, stats }: Props) {
                             Control integral de equipos, impresoras, mantenimientos y conectividad.
                         </h1>
                         <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300">
-                            Gestiona agencias, oficinas, computadoras, impresoras, contadoras de
-                            billetes, informes técnicos, hojas de vida, incidencias y sincronización
-                            automática con <strong className="text-amber-300">Andes-Agent</strong>.
+                            Gestiona agencias, oficinas, computadoras, impresoras, contadoras de billetes, informes
+                            técnicos, hojas de vida, incidencias y sincronización automática con{' '}
+                            <strong className="text-amber-300">Andes-Agent</strong>.
                         </p>
                     </div>
 
@@ -86,9 +86,7 @@ export default function Welcome({ authenticated, stats }: Props) {
                                 <div className="text-xs font-semibold tracking-wider text-amber-300 uppercase">
                                     Computadoras
                                 </div>
-                                <div className="font-display text-3xl font-extrabold">
-                                    {stats.equipos}
-                                </div>
+                                <div className="font-display text-3xl font-extrabold">{stats.equipos}</div>
                             </div>
                         </div>
                         <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition hover:bg-white/10">
@@ -99,9 +97,7 @@ export default function Welcome({ authenticated, stats }: Props) {
                                 <div className="text-xs font-semibold tracking-wider text-emerald-300 uppercase">
                                     Impresoras & Térmicas
                                 </div>
-                                <div className="font-display text-3xl font-extrabold">
-                                    {stats.impresoras}
-                                </div>
+                                <div className="font-display text-3xl font-extrabold">{stats.impresoras}</div>
                             </div>
                         </div>
                         <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition hover:bg-white/10">
@@ -112,9 +108,7 @@ export default function Welcome({ authenticated, stats }: Props) {
                                 <div className="text-xs font-semibold tracking-wider text-sky-300 uppercase">
                                     Oficinas Conectadas
                                 </div>
-                                <div className="font-display text-3xl font-extrabold">
-                                    {stats.oficinas}
-                                </div>
+                                <div className="font-display text-3xl font-extrabold">{stats.oficinas}</div>
                             </div>
                         </div>
                     </div>

@@ -1,10 +1,15 @@
 import '../css/app.css';
 import { createInertiaApp, router } from '@inertiajs/react';
 
+if (typeof window !== 'undefined') {
+    const saved = window.localStorage.getItem('andes_theme');
+    document.documentElement.setAttribute('data-theme', saved || 'andes');
+}
+
 void createInertiaApp({
     serverHead: true,
     progress: {
-        color: '#F53003',
+        color: 'var(--theme-accent, #F53003)',
     },
 });
 

@@ -8,8 +8,8 @@
 
 @theme {
     --font-sans:
-        'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+        'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
     --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
 
     --color-andes-night: #0d1b2a;
@@ -19,9 +19,325 @@
     --color-andes-teal: #2a9d8f;
 }
 
+/* =========================================================
+ * Paletas de Colores Dinámicas (Theme Switcher)
+ * ========================================================= */
+:root,
+[data-theme='andes'] {
+    --theme-header-from: #0d1b2a;
+    --theme-header-via: #132336;
+    --theme-header-to: #1d2d44;
+    --theme-primary: #9f3f04;
+    --theme-primary-strong: #7c3103;
+    --theme-accent: #f4a261;
+    --theme-accent-2: #2a9d8f;
+    --theme-soft: #fffbeb;
+    --theme-soft-text: #92400e;
+    --theme-soft-border: #fde68a;
+    --theme-ring: rgba(244, 162, 97, 0.35);
+    --theme-stripe: linear-gradient(90deg, #9f3f04 0%, #f4a261 50%, #2a9d8f 100%);
+    --theme-btn: linear-gradient(135deg, #9f3f04 0%, #f4a261 100%);
+    --theme-bar: linear-gradient(to top, #9f3f04 0%, #f4a261 100%);
+    --theme-progress: linear-gradient(90deg, #9f3f04 0%, #f4a261 100%);
+    --theme-page-bg: #f8fafc;
+}
+
+[data-theme='oceano'] {
+    --theme-header-from: #0f172a;
+    --theme-header-via: #172554;
+    --theme-header-to: #1e3a8a;
+    --theme-primary: #2563eb;
+    --theme-primary-strong: #1d4ed8;
+    --theme-accent: #38bdf8;
+    --theme-accent-2: #818cf8;
+    --theme-soft: #eff6ff;
+    --theme-soft-text: #1e40af;
+    --theme-soft-border: #bfdbfe;
+    --theme-ring: rgba(56, 189, 248, 0.35);
+    --theme-stripe: linear-gradient(90deg, #2563eb 0%, #38bdf8 50%, #818cf8 100%);
+    --theme-btn: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%);
+    --theme-bar: linear-gradient(to top, #1d4ed8 0%, #38bdf8 100%);
+    --theme-progress: linear-gradient(90deg, #2563eb 0%, #38bdf8 100%);
+    --theme-page-bg: #f4f8fd;
+}
+
+[data-theme='esmeralda'] {
+    --theme-header-from: #052e16;
+    --theme-header-via: #064e3b;
+    --theme-header-to: #115e59;
+    --theme-primary: #059669;
+    --theme-primary-strong: #047857;
+    --theme-accent: #34d399;
+    --theme-accent-2: #14b8a6;
+    --theme-soft: #ecfdf5;
+    --theme-soft-text: #065f46;
+    --theme-soft-border: #a7f3d0;
+    --theme-ring: rgba(52, 211, 153, 0.35);
+    --theme-stripe: linear-gradient(90deg, #059669 0%, #34d399 50%, #0d9488 100%);
+    --theme-btn: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    --theme-bar: linear-gradient(to top, #047857 0%, #34d399 100%);
+    --theme-progress: linear-gradient(90deg, #059669 0%, #34d399 100%);
+    --theme-page-bg: #f4fbf8;
+}
+
+[data-theme='amatista'] {
+    --theme-header-from: #1e1b4b;
+    --theme-header-via: #3b0764;
+    --theme-header-to: #4c1d95;
+    --theme-primary: #7c3aed;
+    --theme-primary-strong: #6d28d9;
+    --theme-accent: #f472b6;
+    --theme-accent-2: #a78bfa;
+    --theme-soft: #f5f3ff;
+    --theme-soft-text: #5b21b6;
+    --theme-soft-border: #ddd6fe;
+    --theme-ring: rgba(167, 139, 250, 0.38);
+    --theme-stripe: linear-gradient(90deg, #7c3aed 0%, #ec4899 50%, #a78bfa 100%);
+    --theme-btn: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+    --theme-bar: linear-gradient(to top, #6d28d9 0%, #ec4899 100%);
+    --theme-progress: linear-gradient(90deg, #7c3aed 0%, #f472b6 100%);
+    --theme-page-bg: #f8f6fd;
+}
+
+[data-theme='obsidiana'] {
+    --theme-header-from: #09090b;
+    --theme-header-via: #18181b;
+    --theme-header-to: #27272a;
+    --theme-primary: #0f172a;
+    --theme-primary-strong: #020617;
+    --theme-accent: #60a5fa;
+    --theme-accent-2: #94a3b8;
+    --theme-soft: #f1f5f9;
+    --theme-soft-text: #0f172a;
+    --theme-soft-border: #cbd5e1;
+    --theme-ring: rgba(96, 165, 250, 0.35);
+    --theme-stripe: linear-gradient(90deg, #0f172a 0%, #3b82f6 50%, #64748b 100%);
+    --theme-btn: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+    --theme-bar: linear-gradient(to top, #0f172a 0%, #60a5fa 100%);
+    --theme-progress: linear-gradient(90deg, #0f172a 0%, #3b82f6 100%);
+    --theme-page-bg: #f4f5f7;
+}
+
 @layer base {
     body {
         font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+        background-color: var(--theme-page-bg);
+        transition: background-color 300ms ease;
+    }
+}
+
+/* =========================================================
+ * Animaciones Suaves (UI Micro-interactions)
+ * ========================================================= */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes barGrow {
+    from {
+        transform: scaleY(0);
+        opacity: 0.4;
+    }
+    to {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+@keyframes progressGrow {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes pulseRing {
+    0% {
+        transform: scale(0.8);
+        opacity: 0.65;
+    }
+    100% {
+        transform: scale(1.9);
+        opacity: 0;
+    }
+}
+
+@keyframes floatSlow {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-3px);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-slide-up {
+    animation: slideUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-scale-in {
+    animation: scaleIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-bar-grow {
+    transform-origin: bottom;
+    animation: barGrow 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-progress {
+    transform-origin: left;
+    animation: progressGrow 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pulse-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulseRing 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.animate-float-slow {
+    animation: floatSlow 3.5s ease-in-out infinite;
+}
+
+.stagger-1 {
+    animation-delay: 50ms;
+}
+.stagger-2 {
+    animation-delay: 110ms;
+}
+.stagger-3 {
+    animation-delay: 170ms;
+}
+.stagger-4 {
+    animation-delay: 230ms;
+}
+.stagger-5 {
+    animation-delay: 290ms;
+}
+.stagger-6 {
+    animation-delay: 350ms;
+}
+
+.theme-header {
+    background: linear-gradient(
+        135deg,
+        var(--theme-header-from) 0%,
+        var(--theme-header-via) 50%,
+        var(--theme-header-to) 100%
+    );
+    transition: background 300ms ease;
+}
+
+.theme-stripe {
+    background: var(--theme-stripe);
+}
+
+.theme-btn {
+    background: var(--theme-btn);
+    transition:
+        filter 180ms ease,
+        transform 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.theme-btn:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px -6px var(--theme-ring);
+}
+
+.theme-btn:active {
+    transform: translateY(0);
+}
+
+.theme-nav-active {
+    background-color: var(--theme-soft);
+    color: var(--theme-primary-strong);
+    border-left: 4px solid var(--theme-primary);
+}
+
+.theme-sub-active {
+    background-color: var(--theme-soft);
+    color: var(--theme-soft-text);
+    font-weight: 600;
+}
+
+.theme-icon-active {
+    color: var(--theme-primary);
+}
+
+.theme-section-label {
+    color: var(--theme-primary);
+}
+
+.theme-bar {
+    background: var(--theme-bar);
+}
+
+.theme-progress {
+    background: var(--theme-progress);
+}
+
+.card-interactive {
+    transition:
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 220ms ease,
+        border-color 220ms ease;
+}
+
+.card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: var(--theme-soft-border);
+    box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-fade-in,
+    .animate-slide-up,
+    .animate-scale-in,
+    .animate-bar-grow,
+    .animate-progress,
+    .animate-pulse-ring,
+    .animate-float-slow {
+        animation: none !important;
+    }
+    .card-interactive:hover,
+    .theme-btn:hover {
+        transform: none !important;
     }
 }
 
