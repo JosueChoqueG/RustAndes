@@ -238,7 +238,7 @@ export default function AdminLayout({ title, subtitle, children, actions }: Admi
                         <p className="px-3 pt-4 pb-1 text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase">
                             Análisis
                         </p>
-                        <Link href="/dashboard#mapa-peru" className={navItemClass(false)}>
+                        <Link href="/mapa-peru" className={navItemClass(isActive('/mapa-peru'))}>
                             <MapPin className="h-4 w-4 shrink-0" />
                             <span>Mapa de Perú</span>
                         </Link>
@@ -257,32 +257,6 @@ export default function AdminLayout({ title, subtitle, children, actions }: Admi
                         })}
                     </nav>
                 </div>
-
-                {user && (
-                    <div className="mt-4 flex items-center gap-3 rounded-xl border border-slate-700/80 bg-slate-800/70 p-3 backdrop-blur-xs">
-                        <Link
-                            href="/profile"
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white shadow"
-                            style={{ background: 'var(--theme-btn)' }}
-                        >
-                            {userInitials(user.name)}
-                        </Link>
-                        <Link href="/profile" className="min-w-0 flex-1 text-xs leading-tight">
-                            <p className="truncate font-semibold text-white">{user.name}</p>
-                            <p className="truncate text-[10px] text-slate-400">{user.email}</p>
-                        </Link>
-                        <Link
-                            href="/logout"
-                            method="post"
-                            as="button"
-                            title="Cerrar sesión"
-                            aria-label="Cerrar sesión"
-                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-rose-300 transition hover:bg-rose-500/20 hover:text-rose-200"
-                        >
-                            <LogOut className="h-4 w-4" />
-                        </Link>
-                    </div>
-                )}
             </aside>
 
             {/* Área principal */}
@@ -338,6 +312,41 @@ export default function AdminLayout({ title, subtitle, children, actions }: Admi
                             >
                                 <UserPlus className="h-4 w-4" />
                             </button>
+
+                            {user && (
+                                <div className="glass-static flex items-center gap-2 rounded-xl py-1 pr-1.5 pl-1.5">
+                                    <Link
+                                        href="/profile"
+                                        title={`Mi perfil (${user.name})`}
+                                        className="flex items-center gap-2 rounded-lg pr-1 transition hover:opacity-85"
+                                    >
+                                        <span
+                                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold text-white shadow-xs"
+                                            style={{ background: 'var(--theme-btn)' }}
+                                        >
+                                            {userInitials(user.name)}
+                                        </span>
+                                        <span className="hidden max-w-36 leading-tight sm:block">
+                                            <span className="block truncate text-xs font-bold text-slate-800">
+                                                {user.name}
+                                            </span>
+                                            <span className="block truncate text-[10px] text-slate-500">
+                                                {user.email}
+                                            </span>
+                                        </span>
+                                    </Link>
+                                    <Link
+                                        href="/logout"
+                                        method="post"
+                                        as="button"
+                                        title="Cerrar sesión"
+                                        aria-label="Cerrar sesión"
+                                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-rose-600 transition hover:bg-rose-50 hover:text-rose-700"
+                                    >
+                                        <LogOut className="h-3.5 w-3.5" />
+                                    </Link>
+                                </div>
+                            )}
                         </div>
                     </header>
 

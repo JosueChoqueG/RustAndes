@@ -19,6 +19,7 @@ pub mod impresoras;
 pub mod informe_impresora_impresiones;
 pub mod informes_impresora;
 pub mod mantenimientos;
+pub mod mapa_peru;
 pub mod marcas;
 pub mod modelos;
 pub mod oficinas;

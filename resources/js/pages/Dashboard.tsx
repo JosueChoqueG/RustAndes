@@ -113,7 +113,7 @@ export default function Dashboard({
     tendencia,
     mantenimientos_recientes,
 }: Props) {
-    const [selectedRegion, setSelectedRegion] = useState<string>('abancay');
+    const [selectedRegion, setSelectedRegion] = useState<string>('apurimac');
     const [refreshKey, setRefreshKey] = useState(0);
     const [refreshing, setRefreshing] = useState(false);
 

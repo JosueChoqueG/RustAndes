@@ -8,6 +8,7 @@ use laravel::testing::prelude::*;
 #[laravel::test]
 async fn guests_are_redirected_to_login_on_protected_routes(app: Application) {
     app.get("/dashboard").await.assert_redirect_to("/login");
+    app.get("/mapa-peru").await.assert_redirect_to("/login");
     app.get("/computadoras").await.assert_redirect_to("/login");
 }
 
@@ -22,6 +23,15 @@ async fn authenticated_users_can_view_dashboard_and_manage_catalogs(app: Applica
         .assert_inertia()
         .component("Dashboard")
         .has("kpis");
+
+    app.get("/mapa-peru")
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("MapaPeru")
+        .has("departments")
+        .has("totals");
 
     app.post("/agencias")
         .acting_as(&user)

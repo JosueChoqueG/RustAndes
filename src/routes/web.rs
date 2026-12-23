@@ -5,7 +5,7 @@ use crate::http::handlers::{
     agencias, bitacora, computadora_exports, computadora_hojas_vida, computadora_sugerencias, computadoras,
     contabillete_exports, contabillete_hojas_vida, contabillete_sugerencias, contabilletes, dashboard, hardwares,
     impresora_exports, impresora_hojas_vida, impresora_informes_historial, impresora_sugerencias, impresoras,
-    informe_impresora_impresiones, informes_impresora, mantenimientos, marcas, modelos, oficinas, profile,
+    informe_impresora_impresiones, informes_impresora, mantenimientos, mapa_peru, marcas, modelos, oficinas, profile,
     profile_passwords, registrations, responsables, roles, servicio_internet_exports, servicios_internet, sessions,
     sistemaoperativos, tipoequipos, usuarios, welcome,
 };
@@ -24,6 +24,7 @@ pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {
         route.post("/logout", sessions::destroy);
         route.get("/dashboard", dashboard::show);
+        route.get("/mapa-peru", mapa_peru::show);
 
         route.get("/profile", profile::edit);
         route.patch("/profile", profile::update);
