@@ -1,4 +1,4 @@
-import { Form, Link, router } from '@inertiajs/react';
+import { Form, router } from '@inertiajs/react';
 import { Eye, FileText, Loader2, Pencil, RotateCcw, Search, Trash2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal';
@@ -54,6 +54,7 @@ export default function Computadoras({
     const [creating, setCreating] = useState(false);
     const [editing, setEditing] = useState<Computadora | null>(null);
     const [viewing, setViewing] = useState<Computadora | null>(null);
+    const [hojaVida, setHojaVida] = useState<Computadora | null>(null);
 
     const [search, setSearch] = useState(filters.search ?? '');
     const [agenciaId, setAgenciaId] = useState(filters.agencia_id?.toString() ?? '');
@@ -304,14 +305,15 @@ export default function Computadoras({
                                         >
                                             <Eye className="h-3.5 w-3.5" />
                                         </button>
-                                        <Link
-                                            href={`/computadoras/${eq.id}/hoja-vida`}
+                                        <button
+                                            type="button"
+                                            onClick={() => setHojaVida(eq)}
                                             title="Hoja de vida"
                                             aria-label="Hoja de vida"
                                             className="inline-flex items-center justify-center rounded-lg border border-amber-200 bg-amber-50 p-1.5 text-amber-800 transition hover:bg-amber-100"
                                         >
                                             <FileText className="h-3.5 w-3.5" />
-                                        </Link>
+                                        </button>
                                         <button
                                             type="button"
                                             onClick={() => setEditing(eq)}
@@ -325,7 +327,19 @@ export default function Computadoras({
                                             type="button"
                                             onClick={() => {
                                                 if (confirm(`¿Eliminar equipo "${eq.nombre_dispositivo}"?`)) {
-                                                    router.delete(`/computadoras/${eq.id}`);
+                                                    router.delete(`/computadoras/${eq.id}`, {
+                                                        preserveScroll: true,
+                                                        onSuccess: () => {
+                                                            if (hasFilters) {
+                                                                apply({
+                                                                    search,
+                                                                    agencia_id: agenciaId,
+                                                                    oficina_id: oficinaId,
+                                                                    estado_equipo: estadoEquipo,
+                                                                });
+                                                            }
+                                                        },
+                                                    });
                                                 }
                                             }}
                                             title="Eliminar"
@@ -407,6 +421,109 @@ export default function Computadoras({
             </Modal>
 
             <Modal
+                open={hojaVida !== null}
+                title={`Hoja de Vida · ${hojaVida?.nombre_dispositivo ?? ''}`}
+                onClose={() => setHojaVida(null)}
+                maxWidth="4xl"
+            >
+                {hojaVida && (
+                    <div className="space-y-4 text-xs">
+                        <div className="flex items-start justify-between border-b-2 border-slate-900 pb-3">
+                            <div>
+                                <div className="font-display text-lg font-extrabold text-slate-900">
+                                    HOJA DE VIDA DE EQUIPO DE CÓMPUTO
+                                </div>
+                                <div className="text-slate-500">
+                                    AndesPC · Unidad de Tecnologías de la Información
+                                </div>
+                            </div>
+                            <StatusBadge status={hojaVida.estado_equipo} />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                            <div>
+                                <span className="text-slate-500">Nombre de Dispositivo</span>
+                                <div className="font-bold text-slate-900">{hojaVida.nombre_dispositivo}</div>
+                            </div>
+                            <div>
+                                <span className="text-slate-500">N° Serie</span>
+                                <div className="font-mono font-bold">{hojaVida.numero_serie ?? 'S/N'}</div>
+                            </div>
+                            <div>
+                                <span className="text-slate-500">Marca / Modelo</span>
+                                <div className="font-semibold">
+                                    {hojaVida.modelo?.marca?.nombre_marca} {hojaVida.modelo?.nombre_modelo}
+                                </div>
+                            </div>
+                            <div>
+                                <span className="text-slate-500">Tipo de Equipo</span>
+                                <div className="font-semibold">{hojaVida.tipo_equipo?.nombre_tipo}</div>
+                            </div>
+                            <div>
+                                <span className="text-slate-500">Agencia / Oficina</span>
+                                <div className="font-semibold">
+                                    {hojaVida.oficina?.agencia?.nombre_agencia} · {hojaVida.oficina?.nombre_oficina}
+                                </div>
+                            </div>
+                            <div>
+                                <span className="text-slate-500">Responsable</span>
+                                <div className="font-semibold">
+                                    {hojaVida.responsable?.nombre_responsable ?? 'Sin asignar'}
+                                </div>
+                            </div>
+                            <div>
+                                <span className="text-slate-500">Hardware</span>
+                                <div className="font-semibold">
+                                    {hojaVida.hardware?.procesador ?? 'N/A'} · {hojaVida.hardware?.ram_gb ?? 0}GB RAM ·{' '}
+                                    {hojaVida.hardware?.almacenamiento_gb ?? 0}GB {hojaVida.hardware?.tipo_almacenamiento}
+                                </div>
+                            </div>
+                            <div>
+                                <span className="text-slate-500">Sistema Operativo</span>
+                                <div className="font-semibold">
+                                    {hojaVida.sistema_operativo?.nombre_so} {hojaVida.sistema_operativo?.edicion} (
+                                    {hojaVida.sistema_operativo?.version})
+                                </div>
+                            </div>
+                            <div>
+                                <span className="text-slate-500">Red (IP / MAC)</span>
+                                <div className="font-mono">
+                                    {hojaVida.direccion_ip ?? '—'} / {hojaVida.direccion_mac ?? '—'}
+                                </div>
+                            </div>
+                        </div>
+
+                        {hojaVida.observacion && (
+                            <div>
+                                <div className="font-semibold text-slate-700">Observaciones</div>
+                                <pre className="mt-1 rounded-lg bg-amber-50 p-2.5 whitespace-pre-wrap text-slate-700">
+                                    {hojaVida.observacion}
+                                </pre>
+                            </div>
+                        )}
+
+                        <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+                            <a
+                                href={`/computadoras/${hojaVida.id}/hoja-vida`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                            >
+                                Ver historial completo / Imprimir
+                            </a>
+                            <button
+                                type="button"
+                                onClick={() => setHojaVida(null)}
+                                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                            >
+                                Cerrar
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </Modal>
+
+            <Modal
                 open={creating || editing !== null}
                 title={editing ? 'Editar Computadora' : 'Registrar Computadora'}
                 onClose={() => {
@@ -421,6 +538,14 @@ export default function Computadoras({
                     onSuccess={() => {
                         setCreating(false);
                         setEditing(null);
+                        if (hasFilters) {
+                            apply({
+                                search,
+                                agencia_id: agenciaId,
+                                oficina_id: oficinaId,
+                                estado_equipo: estadoEquipo,
+                            });
+                        }
                     }}
                     className="space-y-4"
                 >

@@ -58,6 +58,7 @@ pub async fn show(_user: Authenticated<User>, Query(filters): Query<ComputadoraF
         "RAM (GB)",
         "DISCO / ALMACENAMIENTO",
         "ANTIVIRUS",
+        "OBSERVACIÓN",
     ];
 
     let rows: Vec<Vec<String>> = equipos
@@ -99,6 +100,7 @@ pub async fn show(_user: Authenticated<User>, Query(filters): Query<ComputadoraF
                 e.hardware.ram_gb.map(|r| r.to_string()).unwrap_or_else(|| "N/A".into()),
                 disco,
                 e.antivirus.unwrap_or_else(|| "N/A".into()),
+                e.observacion.unwrap_or_else(|| "N/A".into()),
             ]
         })
         .collect();
