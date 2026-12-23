@@ -1,9 +1,11 @@
-import { Form, Link, router } from '@inertiajs/react';
-import { Pencil, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Form, router } from '@inertiajs/react';
+import { Loader2, Pencil, RotateCcw, Search, Trash2, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
+import SearchableSelect from '../../components/SearchableSelect';
 import StatusBadge from '../../components/StatusBadge';
+import { useReactiveFilters } from '../../hooks/useReactiveFilters';
 import AdminLayout from '../../layouts/AdminLayout';
 import type { AuthUser, Mantenimiento, Paginator } from '../../types';
 
@@ -61,6 +63,24 @@ export default function Mantenimientos({
     const [filterType, setFilterType] = useState(filters.mantenible_type ?? '');
     const [filterTipoMant, setFilterTipoMant] = useState(filters.tipo_mantenimiento ?? '');
 
+    const { apply, applyDebounced, reset, loading } = useReactiveFilters('/mantenimientos');
+
+    const assetTypeOptions = useMemo(
+        () => [
+            { value: 'equipo', label: 'Computadoras' },
+            { value: 'impresora', label: 'Impresoras' },
+            { value: 'contabillete', label: 'Contadoras Billetes' },
+        ],
+        [],
+    );
+
+    const tipoMantOptions = useMemo(
+        () => tipos_mantenimiento.map((t) => ({ value: t, label: t })),
+        [tipos_mantenimiento],
+    );
+
+    const hasFilters = Boolean(search || filterType || filterTipoMant);
+
     const optionsForType =
         selectedType === 'impresora'
             ? impresoras_options
@@ -68,17 +88,11 @@ export default function Mantenimientos({
               ? contabilletes_options
               : equipos_options;
 
-    const applyFilters = (e: React.FormEvent) => {
-        e.preventDefault();
-        router.get(
-            '/admin/mantenimientos',
-            {
-                search: search || undefined,
-                mantenible_type: filterType || undefined,
-                tipo_mantenimiento: filterTipoMant || undefined,
-            },
-            { preserveState: true },
-        );
+    const handleReset = () => {
+        setSearch('');
+        setFilterType('');
+        setFilterTipoMant('');
+        reset();
     };
 
     return (
@@ -117,50 +131,89 @@ export default function Mantenimientos({
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                <form onSubmit={applyFilters} className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <input
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Buscar descripción, fallas, soluciones..."
-                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                    />
-                    <select
-                        value={filterType}
-                        onChange={(e) => setFilterType(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                    >
-                        <option value="">Todos los activos</option>
-                        <option value="equipo">Computadoras</option>
-                        <option value="impresora">Impresoras</option>
-                        <option value="contabillete">Contadoras Billetes</option>
-                    </select>
-                    <select
-                        value={filterTipoMant}
-                        onChange={(e) => setFilterTipoMant(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                    >
-                        <option value="">Preventivo y Correctivo</option>
-                        {tipos_mantenimiento.map((t) => (
-                            <option key={t} value={t}>
-                                {t}
-                            </option>
-                        ))}
-                    </select>
-                    <div className="flex gap-2">
-                        <button
-                            type="submit"
-                            className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
-                        >
-                            Filtrar
-                        </button>
-                        <Link
-                            href="/admin/mantenimientos"
-                            className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-600"
-                        >
-                            Limpiar
-                        </Link>
+                <div className="mb-5 flex flex-wrap items-center gap-2.5">
+                    <div className="relative min-w-56 flex-1">
+                        {loading ? (
+                            <Loader2 className="theme-icon-active pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 animate-spin" />
+                        ) : (
+                            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        )}
+                        <input
+                            value={search}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                setSearch(val);
+                                applyDebounced({
+                                    search: val,
+                                    mantenible_type: filterType,
+                                    tipo_mantenimiento: filterTipoMant,
+                                });
+                            }}
+                            placeholder="Buscar descripción, fallas, soluciones..."
+                            className="w-full rounded-xl border border-slate-300 py-2 pr-8 pl-9 text-xs outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-500/20"
+                        />
+                        {search && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSearch('');
+                                    apply({
+                                        search: '',
+                                        mantenible_type: filterType,
+                                        tipo_mantenimiento: filterTipoMant,
+                                    });
+                                }}
+                                aria-label="Limpiar búsqueda"
+                                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                            >
+                                <X className="h-3.5 w-3.5" />
+                            </button>
+                        )}
                     </div>
-                </form>
+                    <SearchableSelect
+                        value={filterType}
+                        onChange={(val) => {
+                            setFilterType(val);
+                            apply({
+                                search,
+                                mantenible_type: val,
+                                tipo_mantenimiento: filterTipoMant,
+                            });
+                        }}
+                        options={assetTypeOptions}
+                        allLabel="Todos los activos"
+                        searchPlaceholder="Buscar tipo de activo..."
+                        ariaLabel="Filtrar por tipo de activo"
+                        className="w-full sm:w-48"
+                    />
+                    <SearchableSelect
+                        value={filterTipoMant}
+                        onChange={(val) => {
+                            setFilterTipoMant(val);
+                            apply({
+                                search,
+                                mantenible_type: filterType,
+                                tipo_mantenimiento: val,
+                            });
+                        }}
+                        options={tipoMantOptions}
+                        allLabel="Preventivo y Correctivo"
+                        searchPlaceholder="Buscar tipo..."
+                        ariaLabel="Filtrar por tipo de mantenimiento"
+                        className="w-full sm:w-52"
+                    />
+                    {hasFilters && (
+                        <button
+                            type="button"
+                            onClick={handleReset}
+                            title="Limpiar filtros"
+                            aria-label="Limpiar filtros"
+                            className="inline-flex items-center justify-center rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100"
+                        >
+                            <RotateCcw className="h-4 w-4" />
+                        </button>
+                    )}
+                </div>
 
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
@@ -225,7 +278,7 @@ export default function Mantenimientos({
                                                 type="button"
                                                 onClick={() => {
                                                     if (confirm('¿Eliminar este mantenimiento?')) {
-                                                        router.delete(`/admin/mantenimientos/${m.id}`);
+                                                        router.delete(`/mantenimientos/${m.id}`);
                                                     }
                                                 }}
                                                 title="Eliminar"
@@ -260,7 +313,7 @@ export default function Mantenimientos({
                 maxWidth="2xl"
             >
                 <Form
-                    action={editing ? `/admin/mantenimientos/${editing.id}` : '/admin/mantenimientos'}
+                    action={editing ? `/mantenimientos/${editing.id}` : '/mantenimientos'}
                     method={editing ? 'put' : 'post'}
                     onSuccess={() => {
                         setCreating(false);

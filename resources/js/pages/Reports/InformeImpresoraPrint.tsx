@@ -10,7 +10,7 @@ export default function InformeImpresoraPrint({ informe }: { informe: InformeImp
 
             <div className="mx-auto mb-6 flex max-w-4xl justify-between print:hidden">
                 <Link
-                    href={`/admin/informes-impresora/${informe.id}`}
+                    href={`/informes-impresora/${informe.id}`}
                     className="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold"
                 >
                     ← Volver al Informe

@@ -1,9 +1,11 @@
 import { Form, Link, router } from '@inertiajs/react';
-import { FileText, Pencil, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { FileText, Loader2, Pencil, RotateCcw, Search, Trash2, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
+import SearchableSelect from '../../components/SearchableSelect';
 import StatusBadge from '../../components/StatusBadge';
+import { useReactiveFilters } from '../../hooks/useReactiveFilters';
 import AdminLayout from '../../layouts/AdminLayout';
 import type { Agencia, Contabillete, Marca, Modelo, Oficina, Paginator, Responsable } from '../../types';
 
@@ -41,24 +43,46 @@ export default function Contabilletes({
     const [oficinaId, setOficinaId] = useState(filters.oficina_id?.toString() ?? '');
     const [estado, setEstado] = useState(filters.estado_contabilletes ?? '');
 
+    const { apply, applyDebounced, reset, loading } = useReactiveFilters('/contabilletes');
+
+    const agenciaOptions = useMemo(
+        () =>
+            agencias.map((a) => ({
+                value: String(a.id),
+                label: `${a.codigo_agencia} - ${a.nombre_agencia}`,
+                keywords: a.codigo_agencia,
+            })),
+        [agencias],
+    );
+
+    const oficinaOptions = useMemo(
+        () =>
+            oficinas
+                .filter((o) => !agenciaId || String(o.agencia_id) === agenciaId)
+                .map((o) => ({
+                    value: String(o.id),
+                    label: o.nombre_oficina ?? `Oficina #${o.id}`,
+                    sublabel: o.agencia?.nombre_agencia,
+                })),
+        [agenciaId, oficinas],
+    );
+
+    const estadoOptions = useMemo(() => estados.map((s) => ({ value: s, label: s })), [estados]);
+
+    const hasFilters = Boolean(search || agenciaId || oficinaId || estado);
+
     const qs = new URLSearchParams();
     if (search) qs.set('search', search);
     if (agenciaId) qs.set('agencia_id', agenciaId);
     if (oficinaId) qs.set('oficina_id', oficinaId);
     if (estado) qs.set('estado_contabilletes', estado);
 
-    const applyFilters = (e: React.FormEvent) => {
-        e.preventDefault();
-        router.get(
-            '/admin/contabilletes',
-            {
-                search: search || undefined,
-                agencia_id: agenciaId || undefined,
-                oficina_id: oficinaId || undefined,
-                estado_contabilletes: estado || undefined,
-            },
-            { preserveState: true },
-        );
+    const handleReset = () => {
+        setSearch('');
+        setAgenciaId('');
+        setOficinaId('');
+        setEstado('');
+        reset();
     };
 
     return (
@@ -67,7 +91,7 @@ export default function Contabilletes({
             actions={
                 <>
                     <a
-                        href={`/admin/contabilletes-export/excel?${qs.toString()}`}
+                        href={`/contabilletes-export/excel?${qs.toString()}`}
                         className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
                     >
                         ⬇ Exportar CSV / Excel
@@ -83,64 +107,115 @@ export default function Contabilletes({
             }
         >
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                <form onSubmit={applyFilters} className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                    <input
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Serie, marca, modelo, detección..."
-                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                    />
-                    <select
-                        value={agenciaId}
-                        onChange={(e) => setAgenciaId(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                    >
-                        <option value="">Todas las agencias</option>
-                        {agencias.map((a) => (
-                            <option key={a.id} value={a.id}>
-                                {a.codigo_agencia} - {a.nombre_agencia}
-                            </option>
-                        ))}
-                    </select>
-                    <select
-                        value={oficinaId}
-                        onChange={(e) => setOficinaId(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                    >
-                        <option value="">Todas las oficinas</option>
-                        {oficinas.map((o) => (
-                            <option key={o.id} value={o.id}>
-                                {o.nombre_oficina}
-                            </option>
-                        ))}
-                    </select>
-                    <select
-                        value={estado}
-                        onChange={(e) => setEstado(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                    >
-                        <option value="">Todos los estados</option>
-                        {estados.map((s) => (
-                            <option key={s} value={s}>
-                                {s}
-                            </option>
-                        ))}
-                    </select>
-                    <div className="flex gap-2">
-                        <button
-                            type="submit"
-                            className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
-                        >
-                            Buscar
-                        </button>
-                        <Link
-                            href="/admin/contabilletes"
-                            className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-600"
-                        >
-                            Limpiar
-                        </Link>
+                <div className="mb-5 flex flex-wrap items-center gap-2.5">
+                    <div className="relative min-w-56 flex-1">
+                        {loading ? (
+                            <Loader2 className="theme-icon-active pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 animate-spin" />
+                        ) : (
+                            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        )}
+                        <input
+                            value={search}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                setSearch(val);
+                                applyDebounced({
+                                    search: val,
+                                    agencia_id: agenciaId,
+                                    oficina_id: oficinaId,
+                                    estado_contabilletes: estado,
+                                });
+                            }}
+                            placeholder="Serie, marca, modelo, detección..."
+                            className="w-full rounded-xl border border-slate-300 py-2 pr-8 pl-9 text-xs outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-500/20"
+                        />
+                        {search && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSearch('');
+                                    apply({
+                                        search: '',
+                                        agencia_id: agenciaId,
+                                        oficina_id: oficinaId,
+                                        estado_contabilletes: estado,
+                                    });
+                                }}
+                                aria-label="Limpiar búsqueda"
+                                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                            >
+                                <X className="h-3.5 w-3.5" />
+                            </button>
+                        )}
                     </div>
-                </form>
+                    <SearchableSelect
+                        value={agenciaId}
+                        onChange={(val) => {
+                            const validOficina =
+                                val && oficinas.some((o) => String(o.id) === oficinaId && String(o.agencia_id) === val)
+                                    ? oficinaId
+                                    : '';
+                            setAgenciaId(val);
+                            setOficinaId(val ? validOficina : oficinaId);
+                            apply({
+                                search,
+                                agencia_id: val,
+                                oficina_id: val ? validOficina : oficinaId,
+                                estado_contabilletes: estado,
+                            });
+                        }}
+                        options={agenciaOptions}
+                        allLabel="Todas las agencias"
+                        searchPlaceholder="Buscar agencia..."
+                        ariaLabel="Filtrar por agencia"
+                        className="w-full sm:w-52"
+                    />
+                    <SearchableSelect
+                        value={oficinaId}
+                        onChange={(val) => {
+                            setOficinaId(val);
+                            apply({
+                                search,
+                                agencia_id: agenciaId,
+                                oficina_id: val,
+                                estado_contabilletes: estado,
+                            });
+                        }}
+                        options={oficinaOptions}
+                        allLabel="Todas las oficinas"
+                        searchPlaceholder="Buscar oficina..."
+                        ariaLabel="Filtrar por oficina"
+                        className="w-full sm:w-52"
+                    />
+                    <SearchableSelect
+                        value={estado}
+                        onChange={(val) => {
+                            setEstado(val);
+                            apply({
+                                search,
+                                agencia_id: agenciaId,
+                                oficina_id: oficinaId,
+                                estado_contabilletes: val,
+                            });
+                        }}
+                        options={estadoOptions}
+                        allLabel="Todos los estados"
+                        searchPlaceholder="Buscar estado..."
+                        ariaLabel="Filtrar por estado"
+                        className="w-full sm:w-48"
+                    />
+                    {hasFilters && (
+                        <button
+                            type="button"
+                            onClick={handleReset}
+                            title="Limpiar filtros"
+                            aria-label="Limpiar filtros"
+                            className="inline-flex items-center justify-center rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100"
+                        >
+                            <RotateCcw className="h-4 w-4" />
+                        </button>
+                    )}
+                </div>
 
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
@@ -185,7 +260,7 @@ export default function Contabilletes({
                                     </td>
                                     <td className="space-x-1 px-3 py-2.5 text-right whitespace-nowrap">
                                         <Link
-                                            href={`/admin/contabilletes/${c.id}/hoja-vida`}
+                                            href={`/contabilletes/${c.id}/hoja-vida`}
                                             title="Hoja de vida"
                                             aria-label="Hoja de vida"
                                             className="inline-flex items-center justify-center rounded-lg border border-amber-200 bg-amber-50 p-1.5 text-amber-800 transition hover:bg-amber-100"
@@ -205,7 +280,7 @@ export default function Contabilletes({
                                             type="button"
                                             onClick={() => {
                                                 if (confirm(`¿Eliminar contadora "${c.serie_contabilletes}"?`)) {
-                                                    router.delete(`/admin/contabilletes/${c.id}`);
+                                                    router.delete(`/contabilletes/${c.id}`);
                                                 }
                                             }}
                                             title="Eliminar"
@@ -239,7 +314,7 @@ export default function Contabilletes({
                 maxWidth="2xl"
             >
                 <Form
-                    action={editing ? `/admin/contabilletes/${editing.id}` : '/admin/contabilletes'}
+                    action={editing ? `/contabilletes/${editing.id}` : '/contabilletes'}
                     method={editing ? 'put' : 'post'}
                     onSuccess={() => {
                         setCreating(false);

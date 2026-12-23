@@ -24,7 +24,7 @@ export default function ComputadoraHojaVida({ equipo, tecnico, historial_manteni
                         🖨 Imprimir / Guardar PDF
                     </button>
                     <Link
-                        href="/admin/computadoras"
+                        href="/computadoras"
                         className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700"
                     >
                         ← Volver

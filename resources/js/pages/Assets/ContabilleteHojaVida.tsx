@@ -29,7 +29,7 @@ export default function ContabilleteHojaVida({
                         🖨 Imprimir / Guardar PDF
                     </button>
                     <Link
-                        href="/admin/contabilletes"
+                        href="/contabilletes"
                         className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700"
                     >
                         ← Volver

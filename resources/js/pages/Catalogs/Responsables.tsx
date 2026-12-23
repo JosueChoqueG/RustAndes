@@ -1,8 +1,10 @@
 import { Form, Link, router } from '@inertiajs/react';
-import { Monitor, Pencil, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Loader2, Monitor, Pencil, Plus, RotateCcw, Search, Trash2, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
+import SearchableSelect from '../../components/SearchableSelect';
+import { useReactiveFilters } from '../../hooks/useReactiveFilters';
 import AdminLayout from '../../layouts/AdminLayout';
 import type { Oficina, Paginator, Responsable } from '../../types';
 
@@ -24,17 +26,27 @@ export default function Responsables({ responsables, oficinas, cargos, filters }
     const [oficinaId, setOficinaId] = useState(filters.oficina_id?.toString() ?? '');
     const [cargo, setCargo] = useState(filters.cargo ?? '');
 
-    const applySearch = (e: React.FormEvent) => {
-        e.preventDefault();
-        router.get(
-            '/responsables',
-            {
-                search: search || undefined,
-                oficina_id: oficinaId || undefined,
-                cargo: cargo || undefined,
-            },
-            { preserveState: true },
-        );
+    const { apply, applyDebounced, reset, loading } = useReactiveFilters('/responsables');
+
+    const oficinaOptions = useMemo(
+        () =>
+            oficinas.map((o) => ({
+                value: String(o.id),
+                label: o.nombre_oficina ?? `Oficina #${o.id}`,
+                sublabel: o.agencia?.nombre_agencia,
+            })),
+        [oficinas],
+    );
+
+    const cargoOptions = useMemo(() => cargos.map((c) => ({ value: c, label: c })), [cargos]);
+
+    const hasFilters = Boolean(search || oficinaId || cargo);
+
+    const handleReset = () => {
+        setSearch('');
+        setOficinaId('');
+        setCargo('');
+        reset();
     };
 
     return (
@@ -44,95 +56,131 @@ export default function Responsables({ responsables, oficinas, cargos, filters }
                 <button
                     type="button"
                     onClick={() => setCreating(true)}
-                    className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700"
+                    title="Nuevo responsable"
+                    aria-label="Nuevo responsable"
+                    className="theme-btn inline-flex items-center justify-center rounded-xl p-2 text-white shadow-sm"
                 >
-                    + Nuevo Responsable
+                    <Plus className="h-4 w-4" />
                 </button>
             }
         >
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                <form onSubmit={applySearch} className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <input
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Buscar DNI, nombre, cargo, oficina..."
-                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                    />
-                    <select
-                        value={oficinaId}
-                        onChange={(e) => setOficinaId(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                    >
-                        <option value="">Todas las oficinas</option>
-                        {oficinas.map((o) => (
-                            <option key={o.id} value={o.id}>
-                                {o.nombre_oficina} ({o.agencia?.nombre_agencia})
-                            </option>
-                        ))}
-                    </select>
-                    <select
-                        value={cargo}
-                        onChange={(e) => setCargo(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                    >
-                        <option value="">Todos los cargos</option>
-                        {cargos.map((c) => (
-                            <option key={c} value={c}>
-                                {c}
-                            </option>
-                        ))}
-                    </select>
-                    <div className="flex gap-2">
-                        <button
-                            type="submit"
-                            className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-                        >
-                            Filtrar
-                        </button>
-                        <Link
-                            href="/responsables"
-                            className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100"
-                        >
-                            Limpiar
-                        </Link>
+            <div className="glass-static animate-slide-up mx-auto w-fit max-w-full min-w-[min(100%,42rem)] rounded-2xl p-4">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                    <div className="relative min-w-56 flex-1">
+                        {loading ? (
+                            <Loader2 className="theme-icon-active pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 animate-spin" />
+                        ) : (
+                            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                        )}
+                        <input
+                            value={search}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                setSearch(val);
+                                applyDebounced({ search: val, oficina_id: oficinaId, cargo });
+                            }}
+                            placeholder="Buscar DNI, nombre, cargo, oficina..."
+                            className="w-full rounded-xl border border-slate-200/90 bg-white/80 py-1.5 pr-8 pl-8 text-xs outline-none focus:border-slate-400 focus:bg-white focus:ring-2 focus:ring-slate-500/15"
+                        />
+                        {search && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSearch('');
+                                    apply({ search: '', oficina_id: oficinaId, cargo });
+                                }}
+                                aria-label="Limpiar búsqueda"
+                                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                            >
+                                <X className="h-3.5 w-3.5" />
+                            </button>
+                        )}
                     </div>
-                </form>
+                    <SearchableSelect
+                        value={oficinaId}
+                        onChange={(val) => {
+                            setOficinaId(val);
+                            apply({ search, oficina_id: val, cargo });
+                        }}
+                        options={oficinaOptions}
+                        allLabel="Todas las oficinas"
+                        searchPlaceholder="Buscar oficina..."
+                        ariaLabel="Filtrar por oficina"
+                        className="w-full sm:w-56"
+                    />
+                    <SearchableSelect
+                        value={cargo}
+                        onChange={(val) => {
+                            setCargo(val);
+                            apply({ search, oficina_id: oficinaId, cargo: val });
+                        }}
+                        options={cargoOptions}
+                        allLabel="Todos los cargos"
+                        searchPlaceholder="Buscar cargo..."
+                        ariaLabel="Filtrar por cargo"
+                        className="w-full sm:w-56"
+                    />
+                    {hasFilters && (
+                        <button
+                            type="button"
+                            onClick={handleReset}
+                            title="Limpiar filtros"
+                            aria-label="Limpiar filtros"
+                            className="inline-flex items-center justify-center rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100"
+                        >
+                            <RotateCcw className="h-4 w-4" />
+                        </button>
+                    )}
+                </div>
 
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto rounded-xl border border-white/80 bg-white/50">
                     <table className="w-full text-left text-xs">
-                        <thead className="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase">
+                        <thead className="border-b border-slate-200/70 bg-slate-900/4 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
                             <tr>
-                                <th className="px-3 py-2.5">DNI</th>
-                                <th className="px-3 py-2.5">Nombre</th>
-                                <th className="px-3 py-2.5">Cargo</th>
-                                <th className="px-3 py-2.5">Oficina / Agencia</th>
-                                <th className="px-3 py-2.5 text-right">Acciones</th>
+                                <th className="px-4 py-2 whitespace-nowrap">DNI</th>
+                                <th className="px-4 py-2 whitespace-nowrap">Nombre</th>
+                                <th className="px-4 py-2 whitespace-nowrap">Cargo</th>
+                                <th className="px-4 py-2 whitespace-nowrap">Oficina / Agencia</th>
+                                <th className="px-4 py-2 text-right whitespace-nowrap">Acciones</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-slate-200/50">
+                            {responsables.data.length === 0 && (
+                                <tr>
+                                    <td colSpan={5} className="px-3 py-6 text-center text-xs text-slate-400">
+                                        Sin coincidencias para mostrar.
+                                    </td>
+                                </tr>
+                            )}
                             {responsables.data.map((item) => (
-                                <tr key={item.id} className="hover:bg-slate-50">
-                                    <td className="px-3 py-2.5 font-mono">{item.dni ?? '—'}</td>
-                                    <td className="px-3 py-2.5 font-semibold text-slate-900">
+                                <tr key={item.id} className="transition hover:bg-white/85">
+                                    <td className="px-4 py-1.5 whitespace-nowrap">
+                                        <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                                            {item.dni ?? '—'}
+                                        </span>
+                                    </td>
+                                    <td className="px-4 py-1.5 font-semibold whitespace-nowrap text-slate-800">
                                         <Link
                                             href={`/responsables/${item.id}`}
-                                            className="hover:text-amber-700 hover:underline"
+                                            className="theme-icon-active hover:underline"
                                         >
                                             {item.nombre_responsable}
                                         </Link>
                                     </td>
-                                    <td className="px-3 py-2.5">{item.cargo ?? '—'}</td>
-                                    <td className="px-3 py-2.5 text-slate-600">
+                                    <td className="px-4 py-1.5 whitespace-nowrap text-slate-600">
+                                        {item.cargo ?? '—'}
+                                    </td>
+                                    <td className="px-4 py-1.5 whitespace-nowrap text-slate-600">
                                         {item.oficina
                                             ? `${item.oficina.nombre_oficina ?? ''} · ${item.oficina.agencia?.nombre_agencia ?? ''}`
                                             : '—'}
                                     </td>
-                                    <td className="space-x-1 px-3 py-2.5 text-right whitespace-nowrap">
+                                    <td className="space-x-1 px-4 py-1.5 text-right whitespace-nowrap">
                                         <Link
                                             href={`/responsables/${item.id}`}
                                             title="Ver activos asignados"
                                             aria-label="Ver activos asignados"
-                                            className="inline-flex items-center justify-center rounded-lg border border-amber-200 bg-amber-50 p-1.5 text-amber-800 transition hover:bg-amber-100"
+                                            className="inline-flex items-center justify-center rounded-lg border border-orange-200/80 bg-orange-50/70 p-1 text-orange-700 transition hover:bg-orange-100"
                                         >
                                             <Monitor className="h-3.5 w-3.5" />
                                         </Link>
@@ -141,7 +189,7 @@ export default function Responsables({ responsables, oficinas, cargos, filters }
                                             onClick={() => setEditing(item)}
                                             title="Editar"
                                             aria-label="Editar"
-                                            className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
+                                            className="inline-flex items-center justify-center rounded-lg border border-slate-200/80 bg-white/80 p-1 text-slate-600 transition hover:border-slate-300 hover:bg-white hover:text-slate-900"
                                         >
                                             <Pencil className="h-3.5 w-3.5" />
                                         </button>
@@ -154,7 +202,7 @@ export default function Responsables({ responsables, oficinas, cargos, filters }
                                             }}
                                             title="Eliminar"
                                             aria-label="Eliminar"
-                                            className="inline-flex items-center justify-center rounded-lg border border-rose-200 p-1.5 text-rose-700 transition hover:bg-rose-50"
+                                            className="inline-flex items-center justify-center rounded-lg border border-rose-200/80 bg-rose-50/60 p-1 text-rose-600 transition hover:bg-rose-100"
                                         >
                                             <Trash2 className="h-3.5 w-3.5" />
                                         </button>

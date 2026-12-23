@@ -1,7 +1,9 @@
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::model::{BelongsToMany, Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
+
+use crate::models::Role;
 
 #[model]
 #[derive(Authenticatable)]
@@ -16,6 +18,9 @@ pub struct User {
     pub remember_token: Option<RememberToken>,
     pub created_at: Option<Timestamp>,
     pub updated_at: Option<Timestamp>,
+
+    #[belongs_to_many(table = "role_user", foreign_join_key = "user_id", related_join_key = "role_id")]
+    pub roles: BelongsToMany<Role>,
 }
 
 #[factory(User)]

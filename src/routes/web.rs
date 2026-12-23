@@ -5,9 +5,9 @@ use crate::http::handlers::{
     agencias, bitacora, computadora_exports, computadora_hojas_vida, computadora_sugerencias, computadoras,
     contabillete_exports, contabillete_hojas_vida, contabillete_sugerencias, contabilletes, dashboard, hardwares,
     impresora_exports, impresora_hojas_vida, impresora_informes_historial, impresora_sugerencias, impresoras,
-    incidencias, informe_impresora_impresiones, informes_impresora, mantenimientos, marcas, modelos, oficinas, profile,
-    profile_passwords, registrations, responsables, servicio_internet_exports, servicios_internet, sessions,
-    sistemaoperativos, tipoequipos, welcome,
+    informe_impresora_impresiones, informes_impresora, mantenimientos, marcas, modelos, oficinas, profile,
+    profile_passwords, registrations, responsables, roles, servicio_internet_exports, servicios_internet, sessions,
+    sistemaoperativos, tipoequipos, usuarios, welcome,
 };
 
 pub fn routes(route: &mut Router) {
@@ -70,63 +70,66 @@ pub fn routes(route: &mut Router) {
         route.put("/responsables/{responsable}", responsables::update);
         route.delete("/responsables/{responsable}", responsables::destroy);
 
-        route.prefix("/admin").group(|route| {
-            route.get("/computadoras/sugerencias", computadora_sugerencias::index);
-            route.get("/computadoras", computadoras::index);
-            route.post("/computadoras", computadoras::store);
-            route.put("/computadoras/{computadora}", computadoras::update);
-            route.delete("/computadoras/{computadora}", computadoras::destroy);
-            route.get("/computadoras/{computadora}/hoja-vida", computadora_hojas_vida::show);
-            route.get("/computadoras-export/excel", computadora_exports::show);
+        route.get("/computadoras/sugerencias", computadora_sugerencias::index);
+        route.get("/computadoras", computadoras::index);
+        route.post("/computadoras", computadoras::store);
+        route.put("/computadoras/{computadora}", computadoras::update);
+        route.delete("/computadoras/{computadora}", computadoras::destroy);
+        route.get("/computadoras/{computadora}/hoja-vida", computadora_hojas_vida::show);
+        route.get("/computadoras-export/excel", computadora_exports::show);
 
-            route.get("/impresoras/sugerencias", impresora_sugerencias::index);
-            route.get("/impresoras", impresoras::index);
-            route.post("/impresoras", impresoras::store);
-            route.put("/impresoras/{impresora}", impresoras::update);
-            route.delete("/impresoras/{impresora}", impresoras::destroy);
-            route.get("/impresoras/{impresora}/hoja-vida", impresora_hojas_vida::show);
-            route.get("/impresoras-export/excel", impresora_exports::show);
+        route.get("/impresoras/sugerencias", impresora_sugerencias::index);
+        route.get("/impresoras", impresoras::index);
+        route.post("/impresoras", impresoras::store);
+        route.put("/impresoras/{impresora}", impresoras::update);
+        route.delete("/impresoras/{impresora}", impresoras::destroy);
+        route.get("/impresoras/{impresora}/hoja-vida", impresora_hojas_vida::show);
+        route.get("/impresoras-export/excel", impresora_exports::show);
 
-            route.get("/contabilletes/sugerencias", contabillete_sugerencias::index);
-            route.get("/contabilletes", contabilletes::index);
-            route.post("/contabilletes", contabilletes::store);
-            route.put("/contabilletes/{contabillete}", contabilletes::update);
-            route.delete("/contabilletes/{contabillete}", contabilletes::destroy);
-            route.get("/contabilletes/{contabillete}/hoja-vida", contabillete_hojas_vida::show);
-            route.get("/contabilletes-export/excel", contabillete_exports::show);
+        route.get("/contabilletes/sugerencias", contabillete_sugerencias::index);
+        route.get("/contabilletes", contabilletes::index);
+        route.post("/contabilletes", contabilletes::store);
+        route.put("/contabilletes/{contabillete}", contabilletes::update);
+        route.delete("/contabilletes/{contabillete}", contabilletes::destroy);
+        route.get("/contabilletes/{contabillete}/hoja-vida", contabillete_hojas_vida::show);
+        route.get("/contabilletes-export/excel", contabillete_exports::show);
 
-            route.get("/mantenimientos", mantenimientos::index);
-            route.post("/mantenimientos", mantenimientos::store);
-            route.put("/mantenimientos/{mantenimiento}", mantenimientos::update);
-            route.delete("/mantenimientos/{mantenimiento}", mantenimientos::destroy);
+        route.get("/mantenimientos", mantenimientos::index);
+        route.post("/mantenimientos", mantenimientos::store);
+        route.put("/mantenimientos/{mantenimiento}", mantenimientos::update);
+        route.delete("/mantenimientos/{mantenimiento}", mantenimientos::destroy);
 
-            route.get("/informes-impresora", informes_impresora::index);
-            route.get("/impresoras/{impresora}/informes/create", informes_impresora::create);
-            route.post("/impresoras/{impresora}/informes", informes_impresora::store);
-            route.get(
-                "/impresoras/{impresora}/informes/historial",
-                impresora_informes_historial::show,
-            );
-            route.get("/informes-impresora/{informe_impresora}", informes_impresora::show);
-            route.get(
-                "/informes-impresora/{informe_impresora}/imprimir",
-                informe_impresora_impresiones::show,
-            );
-            route.delete("/informes-impresora/{informe_impresora}", informes_impresora::destroy);
+        route.get("/informes-impresora", informes_impresora::index);
+        route.get("/impresoras/{impresora}/informes/create", informes_impresora::create);
+        route.post("/impresoras/{impresora}/informes", informes_impresora::store);
+        route.get(
+            "/impresoras/{impresora}/informes/historial",
+            impresora_informes_historial::show,
+        );
+        route.get("/informes-impresora/{informe_impresora}", informes_impresora::show);
+        route.get(
+            "/informes-impresora/{informe_impresora}/imprimir",
+            informe_impresora_impresiones::show,
+        );
+        route.delete("/informes-impresora/{informe_impresora}", informes_impresora::destroy);
 
-            route.get("/servicios-internet", servicios_internet::index);
-            route.post("/servicios-internet", servicios_internet::store);
-            route.put("/servicios-internet/{servicio_internet}", servicios_internet::update);
-            route.delete("/servicios-internet/{servicio_internet}", servicios_internet::destroy);
-            route.get("/servicios-internet-export/excel", servicio_internet_exports::show);
+        route.get("/servicios-internet", servicios_internet::index);
+        route.post("/servicios-internet", servicios_internet::store);
+        route.put("/servicios-internet/{servicio_internet}", servicios_internet::update);
+        route.delete("/servicios-internet/{servicio_internet}", servicios_internet::destroy);
+        route.get("/servicios-internet-export/excel", servicio_internet_exports::show);
 
-            route.get("/incidencias", incidencias::index);
-            route.post("/incidencias", incidencias::store);
-            route.put("/incidencias/{incidencia}", incidencias::update);
-            route.delete("/incidencias/{incidencia}", incidencias::destroy);
+        route.get("/bitacora", bitacora::index);
 
-            route.get("/bitacora", bitacora::index);
-        });
+        route.get("/usuarios", usuarios::index);
+        route.post("/usuarios", usuarios::store);
+        route.put("/usuarios/{user}", usuarios::update);
+        route.delete("/usuarios/{user}", usuarios::destroy);
+
+        route.get("/roles", roles::index);
+        route.post("/roles", roles::store);
+        route.put("/roles/{role}", roles::update);
+        route.delete("/roles/{role}", roles::destroy);
     });
 
     route.fallback(async || laravel::abort(404));

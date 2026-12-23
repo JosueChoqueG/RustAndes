@@ -1,6 +1,6 @@
 use app::models::{
-    Agencia, Computadora, Contabillete, Hardware, Impresora, Incidencia, InformeImpresora, Mantenimiento, Marca,
-    Modelo, Oficina, Responsable, ServicioInternet, SistemaOperativo, TipoEquipo, User,
+    Agencia, Computadora, Contabillete, Hardware, Impresora, InformeImpresora, Mantenimiento, Marca, Modelo, Oficina,
+    Responsable, ServicioInternet, SistemaOperativo, TipoEquipo, User,
 };
 use laravel::model::create;
 use laravel::testing::prelude::*;
@@ -8,7 +8,7 @@ use laravel::testing::prelude::*;
 #[laravel::test]
 async fn guests_are_redirected_to_login_on_protected_routes(app: Application) {
     app.get("/dashboard").await.assert_redirect_to("/login");
-    app.get("/admin/computadoras").await.assert_redirect_to("/login");
+    app.get("/computadoras").await.assert_redirect_to("/login");
 }
 
 #[laravel::test]
@@ -88,7 +88,7 @@ async fn assets_maintenances_reports_and_exports_work_end_to_end(app: Applicatio
     .await?;
     let so = SistemaOperativo::factory().create().await?;
 
-    app.post("/admin/computadoras")
+    app.post("/computadoras")
         .acting_as(&user)
         .form([
             ("nombre_dispositivo", "PC-CAJA-01"),
@@ -105,7 +105,7 @@ async fn assets_maintenances_reports_and_exports_work_end_to_end(app: Applicatio
             ("sistemaoperativo_id", &so.id.to_string()),
         ])
         .await
-        .assert_redirect_to("/admin/computadoras");
+        .assert_redirect_to("/computadoras");
 
     let pc = Computadora::query()
         .filter(Computadora::numero_serie.eq("SN-DELL-9001"))
@@ -113,20 +113,20 @@ async fn assets_maintenances_reports_and_exports_work_end_to_end(app: Applicatio
         .await?;
     assert_eq!(pc.vpn_cusco.as_deref(), Some("Sí"));
 
-    app.get(format!("/admin/computadoras/{}/hoja-vida", pc.id))
+    app.get(format!("/computadoras/{}/hoja-vida", pc.id))
         .acting_as(&user)
         .await
         .assert_ok()
         .assert_inertia()
         .component("Assets/ComputadoraHojaVida");
 
-    app.get("/admin/computadoras/sugerencias?q=SN-DELL")
+    app.get("/computadoras/sugerencias?q=SN-DELL")
         .acting_as(&user)
         .await
         .assert_ok()
         .assert_json_count(1);
 
-    let export_resp = app.get("/admin/computadoras-export/excel").acting_as(&user).await;
+    let export_resp = app.get("/computadoras-export/excel").acting_as(&user).await;
     export_resp.assert_ok();
     assert!(export_resp.text().contains("PC-CAJA-01"));
 
@@ -141,7 +141,7 @@ async fn assets_maintenances_reports_and_exports_work_end_to_end(app: Applicatio
     })
     .await?;
 
-    app.post("/admin/mantenimientos")
+    app.post("/mantenimientos")
         .acting_as(&user)
         .form([
             ("mantenible_type", "impresora"),
@@ -151,18 +151,18 @@ async fn assets_maintenances_reports_and_exports_work_end_to_end(app: Applicatio
             ("descripcion_mantenimiento", "Limpieza de rodillos y unidad fusora"),
         ])
         .await
-        .assert_redirect_to("/admin/mantenimientos");
+        .assert_redirect_to("/mantenimientos");
 
     assert_eq!(Mantenimiento::query().count().await?, 1);
 
     // Deleting an impresora that has maintenance records is blocked safely...
-    app.delete(format!("/admin/impresoras/{}", impresora.id))
+    app.delete(format!("/impresoras/{}", impresora.id))
         .acting_as(&user)
         .await
-        .assert_redirect_to("/admin/impresoras");
+        .assert_redirect_to("/impresoras");
     assert!(Impresora::find(impresora.id).await?.is_some());
 
-    app.post(format!("/admin/impresoras/{}/informes", impresora.id))
+    app.post(format!("/impresoras/{}/informes", impresora.id))
         .acting_as(&user)
         .form([
             ("fecha_informe", "2026-12-21"),
@@ -183,7 +183,7 @@ async fn assets_maintenances_reports_and_exports_work_end_to_end(app: Applicatio
         .for_(Contabillete::oficina, &oficina)
         .create()
         .await?;
-    app.get(format!("/admin/contabilletes/{}/hoja-vida", cont.id))
+    app.get(format!("/contabilletes/{}/hoja-vida", cont.id))
         .acting_as(&user)
         .await
         .assert_ok()
@@ -194,25 +194,12 @@ async fn assets_maintenances_reports_and_exports_work_end_to_end(app: Applicatio
         .for_(ServicioInternet::oficina, &oficina)
         .create()
         .await?;
-    app.get("/admin/servicios-internet")
+    app.get("/servicios-internet")
         .acting_as(&user)
         .await
         .assert_ok()
         .assert_inertia()
         .component("Connectivity/ServiciosInternet");
-
-    app.post("/admin/incidencias")
-        .acting_as(&user)
-        .form([
-            ("tipo", "software"),
-            ("modulo", "SFI"),
-            ("problema", "USUARIO SFI BLOQUEADO"),
-            ("prioridad", "Alta"),
-            ("estado", "Pendiente"),
-        ])
-        .await
-        .assert_redirect_to("/admin/incidencias");
-    assert_eq!(Incidencia::query().count().await?, 1);
 
     Ok(())
 }

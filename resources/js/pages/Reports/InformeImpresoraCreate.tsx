@@ -25,7 +25,7 @@ export default function InformeImpresoraCreate({
             title={`Nuevo Informe Técnico · ${impresora.serie_impresora}`}
             actions={
                 <Link
-                    href="/admin/impresoras"
+                    href="/impresoras"
                     className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700"
                 >
                     ← Volver a Impresoras
@@ -40,7 +40,7 @@ export default function InformeImpresoraCreate({
                 </div>
 
                 <Form
-                    action={`/admin/impresoras/${impresora.id}/informes`}
+                    action={`/impresoras/${impresora.id}/informes`}
                     method="post"
                     encType="multipart/form-data"
                     className="space-y-4"

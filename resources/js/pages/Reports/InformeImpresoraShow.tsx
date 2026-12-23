@@ -12,13 +12,13 @@ export default function InformeImpresoraShow({ informe }: { informe: InformeImpr
             actions={
                 <>
                     <Link
-                        href={`/admin/informes-impresora/${informe.id}/imprimir`}
+                        href={`/informes-impresora/${informe.id}/imprimir`}
                         className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
                     >
                         🖨 Vista Imprimible / PDF
                     </Link>
                     <Link
-                        href="/admin/informes-impresora"
+                        href="/informes-impresora"
                         className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700"
                     >
                         ← Historial

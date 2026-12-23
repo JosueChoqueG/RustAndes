@@ -1,8 +1,10 @@
-import { Form, Link, router } from '@inertiajs/react';
-import { Pencil, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Form, router } from '@inertiajs/react';
+import { Loader2, Pencil, RotateCcw, Search, Trash2, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
+import SearchableSelect from '../../components/SearchableSelect';
+import { useReactiveFilters } from '../../hooks/useReactiveFilters';
 import AdminLayout from '../../layouts/AdminLayout';
 import type { Agencia, Oficina, Paginator, ServicioInternet } from '../../types';
 
@@ -29,24 +31,46 @@ export default function ServiciosInternet({ servicios, oficinas, agencias, filte
     const [oficinaId, setOficinaId] = useState(filters.oficina_id?.toString() ?? '');
     const [tipoInst, setTipoInst] = useState(filters.tipo_instalacion ?? '');
 
+    const { apply, applyDebounced, reset, loading } = useReactiveFilters('/servicios-internet');
+
+    const agenciaOptions = useMemo(
+        () =>
+            agencias.map((a) => ({
+                value: String(a.id),
+                label: `${a.codigo_agencia} - ${a.nombre_agencia}`,
+                keywords: a.codigo_agencia,
+            })),
+        [agencias],
+    );
+
+    const oficinaOptions = useMemo(
+        () =>
+            oficinas
+                .filter((o) => !agenciaId || String(o.agencia_id) === agenciaId)
+                .map((o) => ({
+                    value: String(o.id),
+                    label: o.nombre_oficina ?? `Oficina #${o.id}`,
+                    sublabel: o.agencia?.nombre_agencia,
+                })),
+        [agenciaId, oficinas],
+    );
+
+    const tipoOptions = useMemo(() => tipos_instalacion.map((t) => ({ value: t, label: t })), [tipos_instalacion]);
+
+    const hasFilters = Boolean(search || agenciaId || oficinaId || tipoInst);
+
     const qs = new URLSearchParams();
     if (search) qs.set('search', search);
     if (agenciaId) qs.set('agencia_id', agenciaId);
     if (oficinaId) qs.set('oficina_id', oficinaId);
     if (tipoInst) qs.set('tipo_instalacion', tipoInst);
 
-    const applyFilters = (e: React.FormEvent) => {
-        e.preventDefault();
-        router.get(
-            '/admin/servicios-internet',
-            {
-                search: search || undefined,
-                agencia_id: agenciaId || undefined,
-                oficina_id: oficinaId || undefined,
-                tipo_instalacion: tipoInst || undefined,
-            },
-            { preserveState: true },
-        );
+    const handleReset = () => {
+        setSearch('');
+        setAgenciaId('');
+        setOficinaId('');
+        setTipoInst('');
+        reset();
     };
 
     return (
@@ -55,7 +79,7 @@ export default function ServiciosInternet({ servicios, oficinas, agencias, filte
             actions={
                 <>
                     <a
-                        href={`/admin/servicios-internet-export/excel?${qs.toString()}`}
+                        href={`/servicios-internet-export/excel?${qs.toString()}`}
                         className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
                     >
                         ⬇ Exportar CSV / Excel
@@ -71,64 +95,115 @@ export default function ServiciosInternet({ servicios, oficinas, agencias, filte
             }
         >
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                <form onSubmit={applyFilters} className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                    <input
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Proveedor, SSID, IP, oficina..."
-                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                    />
-                    <select
-                        value={agenciaId}
-                        onChange={(e) => setAgenciaId(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                    >
-                        <option value="">Todas las agencias</option>
-                        {agencias.map((a) => (
-                            <option key={a.id} value={a.id}>
-                                {a.codigo_agencia} - {a.nombre_agencia}
-                            </option>
-                        ))}
-                    </select>
-                    <select
-                        value={oficinaId}
-                        onChange={(e) => setOficinaId(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                    >
-                        <option value="">Todas las oficinas</option>
-                        {oficinas.map((o) => (
-                            <option key={o.id} value={o.id}>
-                                {o.nombre_oficina}
-                            </option>
-                        ))}
-                    </select>
-                    <select
-                        value={tipoInst}
-                        onChange={(e) => setTipoInst(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                    >
-                        <option value="">Todos los tipos</option>
-                        {tipos_instalacion.map((t) => (
-                            <option key={t} value={t}>
-                                {t}
-                            </option>
-                        ))}
-                    </select>
-                    <div className="flex gap-2">
-                        <button
-                            type="submit"
-                            className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
-                        >
-                            Filtrar
-                        </button>
-                        <Link
-                            href="/admin/servicios-internet"
-                            className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-600"
-                        >
-                            Limpiar
-                        </Link>
+                <div className="mb-5 flex flex-wrap items-center gap-2.5">
+                    <div className="relative min-w-56 flex-1">
+                        {loading ? (
+                            <Loader2 className="theme-icon-active pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 animate-spin" />
+                        ) : (
+                            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        )}
+                        <input
+                            value={search}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                setSearch(val);
+                                applyDebounced({
+                                    search: val,
+                                    agencia_id: agenciaId,
+                                    oficina_id: oficinaId,
+                                    tipo_instalacion: tipoInst,
+                                });
+                            }}
+                            placeholder="Proveedor, SSID, IP, oficina..."
+                            className="w-full rounded-xl border border-slate-300 py-2 pr-8 pl-9 text-xs outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-500/20"
+                        />
+                        {search && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSearch('');
+                                    apply({
+                                        search: '',
+                                        agencia_id: agenciaId,
+                                        oficina_id: oficinaId,
+                                        tipo_instalacion: tipoInst,
+                                    });
+                                }}
+                                aria-label="Limpiar búsqueda"
+                                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                            >
+                                <X className="h-3.5 w-3.5" />
+                            </button>
+                        )}
                     </div>
-                </form>
+                    <SearchableSelect
+                        value={agenciaId}
+                        onChange={(val) => {
+                            const validOficina =
+                                val && oficinas.some((o) => String(o.id) === oficinaId && String(o.agencia_id) === val)
+                                    ? oficinaId
+                                    : '';
+                            setAgenciaId(val);
+                            setOficinaId(val ? validOficina : oficinaId);
+                            apply({
+                                search,
+                                agencia_id: val,
+                                oficina_id: val ? validOficina : oficinaId,
+                                tipo_instalacion: tipoInst,
+                            });
+                        }}
+                        options={agenciaOptions}
+                        allLabel="Todas las agencias"
+                        searchPlaceholder="Buscar agencia..."
+                        ariaLabel="Filtrar por agencia"
+                        className="w-full sm:w-52"
+                    />
+                    <SearchableSelect
+                        value={oficinaId}
+                        onChange={(val) => {
+                            setOficinaId(val);
+                            apply({
+                                search,
+                                agencia_id: agenciaId,
+                                oficina_id: val,
+                                tipo_instalacion: tipoInst,
+                            });
+                        }}
+                        options={oficinaOptions}
+                        allLabel="Todas las oficinas"
+                        searchPlaceholder="Buscar oficina..."
+                        ariaLabel="Filtrar por oficina"
+                        className="w-full sm:w-52"
+                    />
+                    <SearchableSelect
+                        value={tipoInst}
+                        onChange={(val) => {
+                            setTipoInst(val);
+                            apply({
+                                search,
+                                agencia_id: agenciaId,
+                                oficina_id: oficinaId,
+                                tipo_instalacion: val,
+                            });
+                        }}
+                        options={tipoOptions}
+                        allLabel="Todos los tipos"
+                        searchPlaceholder="Buscar tipo..."
+                        ariaLabel="Filtrar por tipo de instalación"
+                        className="w-full sm:w-48"
+                    />
+                    {hasFilters && (
+                        <button
+                            type="button"
+                            onClick={handleReset}
+                            title="Limpiar filtros"
+                            aria-label="Limpiar filtros"
+                            className="inline-flex items-center justify-center rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100"
+                        >
+                            <RotateCcw className="h-4 w-4" />
+                        </button>
+                    )}
+                </div>
 
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
@@ -201,7 +276,7 @@ export default function ServiciosInternet({ servicios, oficinas, agencias, filte
                                                 type="button"
                                                 onClick={() => {
                                                     if (confirm('¿Eliminar este enlace?')) {
-                                                        router.delete(`/admin/servicios-internet/${s.id}`);
+                                                        router.delete(`/servicios-internet/${s.id}`);
                                                     }
                                                 }}
                                                 title="Eliminar"
@@ -231,7 +306,7 @@ export default function ServiciosInternet({ servicios, oficinas, agencias, filte
                 maxWidth="2xl"
             >
                 <Form
-                    action={editing ? `/admin/servicios-internet/${editing.id}` : '/admin/servicios-internet'}
+                    action={editing ? `/servicios-internet/${editing.id}` : '/servicios-internet'}
                     method={editing ? 'put' : 'post'}
                     onSuccess={() => {
                         setCreating(false);

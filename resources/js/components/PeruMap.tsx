@@ -1,7 +1,6 @@
 import { MapPin } from 'lucide-react';
-import { useState } from 'react';
 
-interface RegionNode {
+export interface RegionNode {
     id: string;
     name: string;
     x: number;
@@ -10,59 +9,71 @@ interface RegionNode {
     color: string;
 }
 
-const PERU_REGIONS: RegionNode[] = [
-    { id: 'lima', name: 'Lima', x: 118, y: 185, sedes: 3, color: '#2a9d8f' },
-    { id: 'junin', name: 'Huancayo (Junín)', x: 158, y: 178, sedes: 2, color: '#f4a261' },
-    { id: 'ayacucho', name: 'Ayacucho', x: 176, y: 212, sedes: 4, color: '#e9c46a' },
-    { id: 'apurimac', name: 'Abancay / Andahuaylas', x: 196, y: 224, sedes: 8, color: '#9f3f04' },
-    { id: 'cusco', name: 'Cusco', x: 222, y: 214, sedes: 6, color: '#0e2e6d' },
+export const PERU_REGIONS: RegionNode[] = [
+    { id: 'lima', name: 'Lima', x: 70, y: 110, sedes: 3, color: '#10b981' },
+    { id: 'huancayo', name: 'Huancayo (Junín)', x: 98, y: 125, sedes: 2, color: '#f97316' },
+    { id: 'ayacucho', name: 'Ayacucho', x: 112, y: 145, sedes: 4, color: '#eab308' },
+    { id: 'abancay', name: 'Abancay / Andahuaylas', x: 108, y: 162, sedes: 8, color: '#c2410c' },
+    { id: 'cusco', name: 'Cusco', x: 135, y: 155, sedes: 6, color: '#1e293b' },
 ];
 
-export default function PeruMap({ totalAgencias }: { totalAgencias: number }) {
-    const [active, setActive] = useState<RegionNode>(PERU_REGIONS[3]);
+interface PeruMapProps {
+    totalAgencias: number;
+    selectedId: string;
+    onSelect: (id: string) => void;
+}
+
+export default function PeruMap({ totalAgencias, selectedId, onSelect }: PeruMapProps) {
+    const active = PERU_REGIONS.find((r) => r.id === selectedId) ?? PERU_REGIONS[3];
 
     return (
-        <div id="mapa-peru" className="card-interactive rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+        <section id="mapa-peru" className="glass h-full rounded-2xl p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h2 className="font-display text-sm font-bold text-slate-800">Mapa de Sedes · Perú</h2>
+                    <h2 className="text-lg font-bold text-slate-900">Mapa de Sedes · Perú</h2>
                     <p className="text-xs text-slate-500">Cobertura regional ({totalAgencias} agencias registradas)</p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-all">
-                    <MapPin className="h-3.5 w-3.5" style={{ color: active.color }} />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-gradient-to-r from-orange-100 to-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-800 shadow-xs">
+                    <MapPin className="h-3.5 w-3.5 text-orange-600" />
                     {active.name}
                 </span>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-12 sm:items-center">
-                <div className="relative flex justify-center rounded-xl bg-slate-50/90 p-3 sm:col-span-6">
+            <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-2">
+                <div className="relative flex h-60 items-center justify-center rounded-2xl border border-white bg-gradient-to-br from-slate-50 to-sky-50/60 p-4 shadow-inner">
                     <svg
-                        viewBox="0 0 320 340"
-                        className="h-60 w-auto drop-shadow-xs"
+                        viewBox="0 0 200 240"
+                        className="h-52 w-44 drop-shadow-md"
+                        role="img"
                         aria-label="Mapa regional del Perú"
                     >
+                        <defs>
+                            <linearGradient id="peruGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stopColor="#e2e8f0" />
+                                <stop offset="100%" stopColor="#cbd5e1" />
+                            </linearGradient>
+                        </defs>
                         <path
-                            d="M115,28 L155,22 L195,48 L215,82 L248,118 L272,158 L258,195 L268,238 L244,272 L212,298 L178,318 L155,292 L138,262 L112,232 L92,195 L72,158 L54,118 L68,78 L88,48 Z"
-                            fill="#e2e8f0"
+                            d="M95 20 L135 35 L155 85 L140 140 L165 175 L120 215 L80 195 L65 140 L40 100 L55 55 Z"
+                            fill="url(#peruGrad)"
                             stroke="#94a3b8"
                             strokeWidth="2"
                             strokeLinejoin="round"
-                            className="transition-colors duration-300"
                         />
                         {PERU_REGIONS.map((region) => {
                             const isSelected = active.id === region.id;
                             return (
                                 <g
                                     key={region.id}
+                                    onClick={() => onSelect(region.id)}
+                                    onMouseEnter={() => onSelect(region.id)}
                                     className="cursor-pointer"
-                                    onMouseEnter={() => setActive(region)}
-                                    onClick={() => setActive(region)}
                                 >
                                     {isSelected && (
                                         <circle
                                             cx={region.x}
                                             cy={region.y}
-                                            r="12"
+                                            r="11"
                                             fill={region.color}
                                             className="animate-pulse-ring"
                                         />
@@ -72,9 +83,9 @@ export default function PeruMap({ totalAgencias }: { totalAgencias: number }) {
                                         cy={region.y}
                                         r={isSelected ? '7.5' : '5'}
                                         fill={region.color}
-                                        stroke="#ffffff"
-                                        strokeWidth="2"
-                                        className="transition-all duration-200"
+                                        stroke={isSelected ? '#ffffff' : 'rgba(255,255,255,0.85)'}
+                                        strokeWidth={isSelected ? '2.5' : '1.5'}
+                                        className="map-dot"
                                     />
                                 </g>
                             );
@@ -82,30 +93,34 @@ export default function PeruMap({ totalAgencias }: { totalAgencias: number }) {
                     </svg>
                 </div>
 
-                <div className="space-y-2 sm:col-span-6">
+                <div className="space-y-2 text-sm">
                     {PERU_REGIONS.map((region) => {
                         const isSelected = active.id === region.id;
                         return (
                             <button
                                 key={region.id}
                                 type="button"
-                                onClick={() => setActive(region)}
-                                className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-xs transition-all duration-200 ${
+                                onClick={() => onSelect(region.id)}
+                                className={`flex w-full items-center justify-between rounded-xl border p-2.5 text-left transition ${
                                     isSelected
-                                        ? 'translate-x-1 border-slate-300 bg-slate-100/90 font-semibold text-slate-900 shadow-2xs'
-                                        : 'border-slate-100 bg-slate-50/60 text-slate-600 hover:translate-x-0.5 hover:bg-slate-100/70'
+                                        ? 'branch-active font-semibold text-slate-900'
+                                        : 'border-transparent hover:bg-white/80'
                                 }`}
                             >
-                                <span className="flex items-center gap-2">
+                                <span className="flex items-center gap-2.5">
                                     <span
-                                        className={`h-2.5 w-2.5 rounded-full transition-transform ${
-                                            isSelected ? 'scale-125' : ''
-                                        }`}
+                                        className="h-2.5 w-2.5 rounded-full shadow-xs"
                                         style={{ backgroundColor: region.color }}
                                     />
-                                    {region.name}
+                                    <span>{region.name}</span>
                                 </span>
-                                <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700 ring-1 ring-slate-200/70">
+                                <span
+                                    className={`rounded-md px-2.5 py-0.5 text-xs font-bold ${
+                                        isSelected
+                                            ? 'bg-orange-600 text-white shadow-xs'
+                                            : 'bg-slate-100 text-slate-700'
+                                    }`}
+                                >
                                     {region.sedes}
                                 </span>
                             </button>
@@ -113,6 +128,6 @@ export default function PeruMap({ totalAgencias }: { totalAgencias: number }) {
                     })}
                 </div>
             </div>
-        </div>
+        </section>
     );
 }

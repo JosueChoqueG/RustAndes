@@ -1,7 +1,28 @@
+export interface Permission {
+    id: number;
+    name: string;
+    slug: string;
+    group_name: string;
+    description: string | null;
+}
+
+export interface Role {
+    id: number;
+    name: string;
+    slug: string;
+    description: string | null;
+    is_system: boolean;
+    permissions?: Permission[];
+    users_count?: number;
+}
+
 export interface AuthUser {
     id: number;
     name: string;
     email: string;
+    email_verified_at?: string | null;
+    created_at?: string | null;
+    roles?: Role[];
 }
 
 export interface SharedProps {
@@ -224,27 +245,6 @@ export interface ServicioInternet {
     contrasena_wifi: string | null;
     direccion_ip: string | null;
     oficina?: Oficina;
-}
-
-export interface Incidencia {
-    id: number;
-    tipo: string | null;
-    modulo: string | null;
-    problema: string | null;
-    descripcion: string | null;
-    solucion: string | null;
-    usuario_afectado: string | null;
-    agencia: string | null;
-    agencia_id: number | null;
-    sub_agencia: string | null;
-    oficina_id: number | null;
-    prioridad: string | null;
-    estado: string;
-    atendido_por: number;
-    created_at: string | null;
-    tecnico?: AuthUser;
-    agencia_rel?: Agencia | null;
-    oficina_rel?: Oficina | null;
 }
 
 export interface BitacoraCambio {

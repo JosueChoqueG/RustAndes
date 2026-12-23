@@ -2,13 +2,13 @@ use laravel::db::seeder;
 use laravel::model::create;
 
 use crate::models::{
-    Agencia, ESTADOS_ACTIVO, ESTADOS_INCIDENCIA, EstadoActivo, EstadoIncidencia, Hardware, Marca, Modelo, Oficina,
-    PRIORIDADES_INCIDENCIA, Prioridad, SistemaOperativo, TipoEquipo, User,
+    Agencia, DEFAULT_PERMISSIONS, ESTADOS_ACTIVO, EstadoActivo, Hardware, Marca, Modelo, Oficina, Permission, Role,
+    SistemaOperativo, TipoEquipo, User,
 };
 
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
-    let _admin = User::first_or_create(
+    let admin = User::first_or_create(
         User::email.eq("admin@andes.pe"),
         create!(User {
             name: "Administrador TI",
@@ -19,17 +19,85 @@ pub async fn database() -> laravel::Result<()> {
     )
     .await?;
 
+    let mut all_permission_ids = Vec::new();
+    let mut tecnico_permission_ids = Vec::new();
+    let mut auditor_permission_ids = Vec::new();
+
+    for (name, slug, group_name, description) in DEFAULT_PERMISSIONS {
+        let perm = Permission::first_or_create(
+            Permission::slug.eq(slug),
+            create!(Permission {
+                name,
+                group_name,
+                description,
+                ..
+            }),
+        )
+        .await?;
+
+        all_permission_ids.push(perm.id);
+
+        if matches!(
+            slug,
+            "dashboard.view"
+                | "computadoras.view"
+                | "computadoras.manage"
+                | "impresoras.view"
+                | "impresoras.manage"
+                | "contabilletes.manage"
+                | "mantenimientos.manage"
+                | "informes.manage"
+        ) {
+            tecnico_permission_ids.push(perm.id);
+        }
+
+        if matches!(
+            slug,
+            "dashboard.view" | "computadoras.view" | "impresoras.view" | "bitacora.view"
+        ) {
+            auditor_permission_ids.push(perm.id);
+        }
+    }
+
+    let admin_role = Role::first_or_create(
+        Role::slug.eq("administrador-ti"),
+        create!(Role {
+            name: "Administrador TI",
+            description: "Control total de inventario, usuarios, roles y auditoría.",
+            is_system: true,
+            ..
+        }),
+    )
+    .await?;
+    admin_role.permissions().sync(&all_permission_ids).await?;
+    admin.roles().attach_missing([admin_role.id]).await?;
+
+    let tecnico_role = Role::first_or_create(
+        Role::slug.eq("tecnico-soporte"),
+        create!(Role {
+            name: "Técnico Soporte",
+            description: "Gestión operativa de activos, mantenimientos e informes.",
+            is_system: true,
+            ..
+        }),
+    )
+    .await?;
+    tecnico_role.permissions().sync(&tecnico_permission_ids).await?;
+
+    let auditor_role = Role::first_or_create(
+        Role::slug.eq("auditor-consulta"),
+        create!(Role {
+            name: "Auditor / Consulta",
+            description: "Acceso de solo lectura a reportes, hojas de vida y bitácora.",
+            is_system: true,
+            ..
+        }),
+    )
+    .await?;
+    auditor_role.permissions().sync(&auditor_permission_ids).await?;
+
     for nombre in ESTADOS_ACTIVO {
         EstadoActivo::first_or_create(EstadoActivo::nombre.eq(nombre), create!(EstadoActivo { .. })).await?;
-    }
-
-    for nombre in ESTADOS_INCIDENCIA {
-        EstadoIncidencia::first_or_create(EstadoIncidencia::nombre.eq(nombre), create!(EstadoIncidencia { .. }))
-            .await?;
-    }
-
-    for nombre in PRIORIDADES_INCIDENCIA {
-        Prioridad::first_or_create(Prioridad::nombre.eq(nombre), create!(Prioridad { .. })).await?;
     }
 
     let agencia = Agencia::first_or_create(

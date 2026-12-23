@@ -23,13 +23,13 @@ export default function ImpresoraInformesHistorial({ impresora, informes, estadi
             actions={
                 <>
                     <Link
-                        href={`/admin/impresoras/${impresora.id}/informes/create`}
+                        href={`/impresoras/${impresora.id}/informes/create`}
                         className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700"
                     >
                         + Nuevo Informe
                     </Link>
                     <Link
-                        href="/admin/impresoras"
+                        href="/impresoras"
                         className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700"
                     >
                         ← Impresoras
@@ -91,7 +91,7 @@ export default function ImpresoraInformesHistorial({ impresora, informes, estadi
                                 <td className="px-3 py-2.5">{inf.tecnico_nombre ?? '—'}</td>
                                 <td className="space-x-1 px-3 py-2.5 text-right whitespace-nowrap">
                                     <Link
-                                        href={`/admin/informes-impresora/${inf.id}`}
+                                        href={`/informes-impresora/${inf.id}`}
                                         title="Ver informe"
                                         aria-label="Ver informe"
                                         className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
@@ -99,7 +99,7 @@ export default function ImpresoraInformesHistorial({ impresora, informes, estadi
                                         <Eye className="h-3.5 w-3.5" />
                                     </Link>
                                     <Link
-                                        href={`/admin/informes-impresora/${inf.id}/imprimir`}
+                                        href={`/informes-impresora/${inf.id}/imprimir`}
                                         title="Imprimir"
                                         aria-label="Imprimir"
                                         className="inline-flex items-center justify-center rounded-lg border border-amber-200 bg-amber-50 p-1.5 text-amber-800 transition hover:bg-amber-100"

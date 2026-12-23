@@ -59,7 +59,7 @@ export function applyTheme(themeId: string): void {
     }
 }
 
-export default function ThemeSwitcher() {
+export default function ThemeSwitcher({ variant = 'light' }: { variant?: 'light' | 'dark' }) {
     const [open, setOpen] = useState(false);
     const [current, setCurrent] = useState<string>('andes');
     const containerRef = useRef<HTMLDivElement>(null);
@@ -104,12 +104,18 @@ export default function ThemeSwitcher() {
                 title="Cambiar paleta de colores"
                 aria-label="Cambiar paleta de colores"
                 aria-expanded={open}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-2.5 py-2 text-xs font-semibold text-white backdrop-blur-xs transition hover:bg-white/20"
+                className={
+                    variant === 'light'
+                        ? 'glass-static inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-orange-300/70 hover:text-slate-900'
+                        : 'inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-2.5 py-2 text-xs font-semibold text-white backdrop-blur-xs transition hover:bg-white/20'
+                }
             >
                 <Palette className="h-4 w-4" />
                 <span className="hidden items-center gap-1 md:inline-flex">
                     <span
-                        className="h-2.5 w-2.5 rounded-full ring-1 ring-white/50"
+                        className={`h-2.5 w-2.5 rounded-full ring-1 ${
+                            variant === 'light' ? 'ring-slate-900/15' : 'ring-white/50'
+                        }`}
                         style={{ backgroundColor: activePalette.swatches[2] }}
                     />
                     {activePalette.name}

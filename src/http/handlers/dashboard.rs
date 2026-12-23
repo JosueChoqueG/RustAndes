@@ -5,9 +5,7 @@ use laravel::prelude::*;
 use laravel::time::{Dates, ToSpan};
 use serde::Serialize;
 
-use crate::models::{
-    Agencia, Computadora, Contabillete, Impresora, Incidencia, Mantenimiento, Oficina, ServicioInternet, User,
-};
+use crate::models::{Agencia, Computadora, Contabillete, Impresora, Mantenimiento, Oficina, ServicioInternet, User};
 
 #[derive(Serialize)]
 struct LabelCount {
@@ -48,12 +46,6 @@ pub async fn show(_user: Authenticated<User>) -> laravel::Result<Page> {
         .await?;
     let mantenimientos_correctivos = Mantenimiento::query()
         .filter(Mantenimiento::tipo_mantenimiento.eq("Correctivo"))
-        .count()
-        .await?;
-
-    let total_incidencias = Incidencia::query().count().await?;
-    let incidencias_pendientes = Incidencia::query()
-        .filter(Incidencia::estado.eq("Pendiente"))
         .count()
         .await?;
 
@@ -129,8 +121,6 @@ pub async fn show(_user: Authenticated<User>) -> laravel::Result<Page> {
                 "total_mantenimientos": total_mantenimientos,
                 "mantenimientos_preventivos": mantenimientos_preventivos,
                 "mantenimientos_correctivos": mantenimientos_correctivos,
-                "total_incidencias": total_incidencias,
-                "incidencias_pendientes": incidencias_pendientes,
             }),
             equipos_por_estado,
             mantenimientos_por_activo,
