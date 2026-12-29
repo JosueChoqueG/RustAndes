@@ -29,6 +29,7 @@ export interface SharedProps {
     name: string;
     auth: {
         user: AuthUser | null;
+        permissions?: string[];
     };
     status?: string | null;
     errors?: Record<string, string>;

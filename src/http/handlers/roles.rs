@@ -2,7 +2,7 @@ use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
 
-use crate::models::{Permission, Role, User};
+use crate::models::{ADMIN_ROLE_SLUG, Permission, Role, RolePolicy, User};
 
 fn slugify(value: &str) -> String {
     let mut out = String::new();
@@ -60,7 +60,9 @@ pub struct UpdateRole {
     pub permission_ids: Vec<u64>,
 }
 
-pub async fn index(_user: Authenticated<User>) -> laravel::Result<Page> {
+pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
+    user.authorize(RolePolicy::view_any, ()).await?;
+
     let roles = Role::query()
         .with(Role::permissions)
         .with_count(Role::users)
@@ -77,7 +79,12 @@ pub async fn index(_user: Authenticated<User>) -> laravel::Result<Page> {
     Ok(inertia::render("Security/Roles", props! { roles, permissions }))
 }
 
-pub async fn store(Valid(form): Valid<StoreRole>) -> laravel::Result<Redirect> {
+pub async fn store(
+    Authenticated(user): Authenticated<User>,
+    Valid(form): Valid<StoreRole>,
+) -> laravel::Result<Redirect> {
+    user.authorize(RolePolicy::create, ()).await?;
+
     let raw_slug = form
         .slug
         .as_deref()
@@ -110,7 +117,13 @@ pub async fn store(Valid(form): Valid<StoreRole>) -> laravel::Result<Redirect> {
     Ok(redirect!(index))
 }
 
-pub async fn update(mut role: Role, Valid(form): Valid<UpdateRole>) -> laravel::Result<Redirect> {
+pub async fn update(
+    Authenticated(user): Authenticated<User>,
+    mut role: Role,
+    Valid(form): Valid<UpdateRole>,
+) -> laravel::Result<Redirect> {
+    user.authorize(RolePolicy::update, &role).await?;
+
     let next_slug = if role.is_system {
         role.slug.clone()
     } else {
@@ -147,13 +160,28 @@ pub async fn update(mut role: Role, Valid(form): Valid<UpdateRole>) -> laravel::
     })
     .await?;
 
-    role.permissions().sync(&form.permission_ids).await?;
+    let mut permission_ids = form.permission_ids.clone();
+    if role.slug == ADMIN_ROLE_SLUG {
+        let essential = Permission::query()
+            .filter(Permission::slug.is_in(["users.manage", "roles.manage"]))
+            .get()
+            .await?;
+        for perm in essential {
+            if !permission_ids.contains(&perm.id) {
+                permission_ids.push(perm.id);
+            }
+        }
+    }
+
+    role.permissions().sync(&permission_ids).await?;
     inertia::flash("toast", "Rol actualizado correctamente.")?;
 
     Ok(redirect!(index))
 }
 
-pub async fn destroy(_user: Authenticated<User>, role: Role) -> laravel::Result<Redirect> {
+pub async fn destroy(Authenticated(user): Authenticated<User>, role: Role) -> laravel::Result<Redirect> {
+    user.authorize(RolePolicy::delete, &role).await?;
+
     if role.is_system {
         inertia::flash("error", "No se puede eliminar un rol del sistema.")?;
         return Ok(redirect!(index));

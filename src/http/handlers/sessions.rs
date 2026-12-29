@@ -25,12 +25,17 @@ pub async fn create() -> Page {
 }
 
 pub async fn store(auth: Auth<User>, Valid(form): Valid<LoginInput>) -> laravel::Result<Redirect> {
-    auth.attempt(&form.email, &form.password)
+    let user = auth
+        .attempt(&form.email, &form.password)
         .remember(form.remember)
         .throttle(Limit::per_minute(5))
         .await?;
 
-    Ok(Redirect::intended(dashboard::show, ()))
+    if user.has_permission("dashboard.view").await? {
+        return Ok(Redirect::intended(dashboard::show, ()));
+    }
+
+    Ok(Redirect::to(user.home_path().await?))
 }
 
 pub async fn destroy(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redirect> {

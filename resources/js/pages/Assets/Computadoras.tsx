@@ -5,6 +5,7 @@ import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
 import SearchableSelect from '../../components/SearchableSelect';
 import StatusBadge from '../../components/StatusBadge';
+import { usePermissions } from '../../hooks/usePermissions';
 import { useReactiveFilters } from '../../hooks/useReactiveFilters';
 import AdminLayout from '../../layouts/AdminLayout';
 import type {
@@ -51,6 +52,9 @@ export default function Computadoras({
     estados,
     opciones_vpn,
 }: Props) {
+    const { can } = usePermissions();
+    const canManage = can('computadoras.manage');
+
     const [creating, setCreating] = useState(false);
     const [editing, setEditing] = useState<Computadora | null>(null);
     const [viewing, setViewing] = useState<Computadora | null>(null);
@@ -105,27 +109,26 @@ export default function Computadoras({
     };
 
     return (
-        <AdminLayout
-            title="Inventario de Computadoras"
-            actions={
-                <>
-                    <a
-                        href={exportUrl}
-                        className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
-                    >
-                        ⬇ Exportar CSV / Excel
-                    </a>
-                    <button
-                        type="button"
-                        onClick={() => setCreating(true)}
-                        className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700"
-                    >
-                        + Nueva Computadora
-                    </button>
-                </>
-            }
-        >
+        <AdminLayout title="Inventario de Computadoras">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                {canManage && (
+                    <div className="mb-4 flex flex-wrap items-center justify-end gap-2.5">
+                        <a
+                            href={exportUrl}
+                            className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                        >
+                            ⬇ Exportar CSV / Excel
+                        </a>
+                        <button
+                            type="button"
+                            onClick={() => setCreating(true)}
+                            className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700"
+                        >
+                            + Nueva Computadora
+                        </button>
+                    </div>
+                )}
+
                 <div className="mb-5 flex flex-wrap items-center gap-2.5">
                     <div className="relative min-w-56 flex-1">
                         {loading ? (
@@ -314,40 +317,44 @@ export default function Computadoras({
                                         >
                                             <FileText className="h-3.5 w-3.5" />
                                         </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setEditing(eq)}
-                                            title="Editar"
-                                            aria-label="Editar"
-                                            className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
-                                        >
-                                            <Pencil className="h-3.5 w-3.5" />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                if (confirm(`¿Eliminar equipo "${eq.nombre_dispositivo}"?`)) {
-                                                    router.delete(`/computadoras/${eq.id}`, {
-                                                        preserveScroll: true,
-                                                        onSuccess: () => {
-                                                            if (hasFilters) {
-                                                                apply({
-                                                                    search,
-                                                                    agencia_id: agenciaId,
-                                                                    oficina_id: oficinaId,
-                                                                    estado_equipo: estadoEquipo,
-                                                                });
-                                                            }
-                                                        },
-                                                    });
-                                                }
-                                            }}
-                                            title="Eliminar"
-                                            aria-label="Eliminar"
-                                            className="inline-flex items-center justify-center rounded-lg border border-rose-200 p-1.5 text-rose-700 transition hover:bg-rose-50"
-                                        >
-                                            <Trash2 className="h-3.5 w-3.5" />
-                                        </button>
+                                        {canManage && (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setEditing(eq)}
+                                                    title="Editar"
+                                                    aria-label="Editar"
+                                                    className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
+                                                >
+                                                    <Pencil className="h-3.5 w-3.5" />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        if (confirm(`¿Eliminar equipo "${eq.nombre_dispositivo}"?`)) {
+                                                            router.delete(`/computadoras/${eq.id}`, {
+                                                                preserveScroll: true,
+                                                                onSuccess: () => {
+                                                                    if (hasFilters) {
+                                                                        apply({
+                                                                            search,
+                                                                            agencia_id: agenciaId,
+                                                                            oficina_id: oficinaId,
+                                                                            estado_equipo: estadoEquipo,
+                                                                        });
+                                                                    }
+                                                                },
+                                                            });
+                                                        }
+                                                    }}
+                                                    title="Eliminar"
+                                                    aria-label="Eliminar"
+                                                    className="inline-flex items-center justify-center rounded-lg border border-rose-200 p-1.5 text-rose-700 transition hover:bg-rose-50"
+                                                >
+                                                    <Trash2 className="h-3.5 w-3.5" />
+                                                </button>
+                                            </>
+                                        )}
                                     </td>
                                 </tr>
                             ))}
@@ -433,9 +440,7 @@ export default function Computadoras({
                                 <div className="font-display text-lg font-extrabold text-slate-900">
                                     HOJA DE VIDA DE EQUIPO DE CÓMPUTO
                                 </div>
-                                <div className="text-slate-500">
-                                    AndesPC · Unidad de Tecnologías de la Información
-                                </div>
+                                <div className="text-slate-500">AndesPC · Unidad de Tecnologías de la Información</div>
                             </div>
                             <StatusBadge status={hojaVida.estado_equipo} />
                         </div>
@@ -475,7 +480,8 @@ export default function Computadoras({
                                 <span className="text-slate-500">Hardware</span>
                                 <div className="font-semibold">
                                     {hojaVida.hardware?.procesador ?? 'N/A'} · {hojaVida.hardware?.ram_gb ?? 0}GB RAM ·{' '}
-                                    {hojaVida.hardware?.almacenamiento_gb ?? 0}GB {hojaVida.hardware?.tipo_almacenamiento}
+                                    {hojaVida.hardware?.almacenamiento_gb ?? 0}GB{' '}
+                                    {hojaVida.hardware?.tipo_almacenamiento}
                                 </div>
                             </div>
                             <div>
@@ -524,7 +530,7 @@ export default function Computadoras({
             </Modal>
 
             <Modal
-                open={creating || editing !== null}
+                open={canManage && (creating || editing !== null)}
                 title={editing ? 'Editar Computadora' : 'Registrar Computadora'}
                 onClose={() => {
                     setCreating(false);

@@ -1,7 +1,10 @@
+use laravel::auth::policy;
 use laravel::model::{BelongsToMany, Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
 use crate::models::{Permission, User};
+
+pub const ADMIN_ROLE_SLUG: &str = "administrador-ti";
 
 #[model(table = "roles")]
 pub struct Role {
@@ -22,6 +25,27 @@ pub struct Role {
     pub permissions: BelongsToMany<Permission>,
     #[belongs_to_many(table = "role_user", foreign_join_key = "role_id", related_join_key = "user_id")]
     pub users: BelongsToMany<User>,
+}
+
+pub struct RolePolicy;
+
+#[policy]
+impl RolePolicy {
+    pub async fn view_any(user: &User) -> laravel::Result<bool> {
+        user.has_permission("roles.manage").await
+    }
+
+    pub async fn create(user: &User) -> laravel::Result<bool> {
+        user.has_permission("roles.manage").await
+    }
+
+    pub async fn update(user: &User, _role: &Role) -> laravel::Result<bool> {
+        user.has_permission("roles.manage").await
+    }
+
+    pub async fn delete(user: &User, _role: &Role) -> laravel::Result<bool> {
+        user.has_permission("roles.manage").await
+    }
 }
 
 #[factory(Role)]

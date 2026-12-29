@@ -52,20 +52,19 @@ export default function InformesImpresora({ informes, impresoras, filters, tipos
     };
 
     return (
-        <AdminLayout
-            title="Historial de Informes Técnicos de Impresoras"
-            actions={
-                impresoras.length > 0 ? (
-                    <Link
-                        href={`/impresoras/${impresoras[0].id}/informes/create`}
-                        className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700"
-                    >
-                        + Crear Informe desde Impresoras
-                    </Link>
-                ) : undefined
-            }
-        >
+        <AdminLayout title="Historial de Informes Técnicos de Impresoras">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                {impresoras.length > 0 && (
+                    <div className="mb-4 flex flex-wrap items-center justify-end gap-2.5">
+                        <Link
+                            href={`/impresoras/${impresoras[0].id}/informes/create`}
+                            className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700"
+                        >
+                            + Crear Informe desde Impresoras
+                        </Link>
+                    </div>
+                )}
+
                 <div className="mb-5 flex flex-wrap items-center gap-2.5">
                     <SearchableSelect
                         value={impresoraId}

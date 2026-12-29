@@ -1,9 +1,25 @@
 use app::models::{
-    Agencia, Computadora, Contabillete, Hardware, Impresora, InformeImpresora, Mantenimiento, Marca, Modelo, Oficina,
-    Responsable, ServicioInternet, SistemaOperativo, TipoEquipo, User,
+    ADMIN_ROLE_SLUG, Agencia, Computadora, Contabillete, Hardware, Impresora, InformeImpresora, Mantenimiento, Marca,
+    Modelo, Oficina, Responsable, Role, ServicioInternet, SistemaOperativo, TipoEquipo, User,
 };
 use laravel::model::create;
 use laravel::testing::prelude::*;
+
+async fn create_admin_user() -> laravel::Result<User> {
+    let user = User::factory().create().await?;
+    let role = Role::first_or_create(
+        Role::slug.eq(ADMIN_ROLE_SLUG),
+        create!(Role {
+            name: "Administrador TI",
+            description: "Control total",
+            is_system: true,
+            ..
+        }),
+    )
+    .await?;
+    user.roles().attach_missing([role.id]).await?;
+    Ok(user)
+}
 
 #[laravel::test]
 async fn guests_are_redirected_to_login_on_protected_routes(app: Application) {
@@ -14,7 +30,7 @@ async fn guests_are_redirected_to_login_on_protected_routes(app: Application) {
 
 #[laravel::test]
 async fn authenticated_users_can_view_dashboard_and_manage_catalogs(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = create_admin_user().await?;
 
     app.get("/dashboard")
         .acting_as(&user)
@@ -86,7 +102,7 @@ async fn authenticated_users_can_view_dashboard_and_manage_catalogs(app: Applica
 
 #[laravel::test]
 async fn assets_maintenances_reports_and_exports_work_end_to_end(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = create_admin_user().await?;
     let oficina = Oficina::factory().create().await?;
     let tipo = TipoEquipo::factory().create().await?;
     let hardware = Hardware::factory().create().await?;

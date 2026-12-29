@@ -24,9 +24,10 @@ import {
     Wrench,
     X,
 } from 'lucide-react';
-import { useState, type ComponentType, type ReactNode } from 'react';
+import { useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import Modal from '../components/Modal';
 import ThemeSwitcher from '../components/ThemeSwitcher';
+import { usePermissions } from '../hooks/usePermissions';
 import { useSpotlight } from '../hooks/useSpotlight';
 import type { SharedProps } from '../types';
 
@@ -41,35 +42,36 @@ interface NavItem {
     href: string;
     label: string;
     icon: ComponentType<{ className?: string }>;
+    permission?: string;
 }
 
 const CATALOG_LINKS: NavItem[] = [
-    { href: '/agencias', label: 'Agencias', icon: Building2 },
-    { href: '/oficinas', label: 'Oficinas', icon: Layers },
-    { href: '/marcas', label: 'Marcas', icon: Tag },
-    { href: '/modelos', label: 'Modelos', icon: Cpu },
-    { href: '/tipoequipos', label: 'Tipos de Equipo', icon: SlidersHorizontal },
-    { href: '/hardwares', label: 'Hardware', icon: Cpu },
-    { href: '/sistemaoperativos', label: 'Sistemas Operativos', icon: Monitor },
-    { href: '/responsables', label: 'Responsables', icon: Users },
+    { href: '/agencias', label: 'Agencias', icon: Building2, permission: 'catalogs.manage' },
+    { href: '/oficinas', label: 'Oficinas', icon: Layers, permission: 'catalogs.manage' },
+    { href: '/marcas', label: 'Marcas', icon: Tag, permission: 'catalogs.manage' },
+    { href: '/modelos', label: 'Modelos', icon: Cpu, permission: 'catalogs.manage' },
+    { href: '/tipoequipos', label: 'Tipos de Equipo', icon: SlidersHorizontal, permission: 'catalogs.manage' },
+    { href: '/hardwares', label: 'Hardware', icon: Cpu, permission: 'catalogs.manage' },
+    { href: '/sistemaoperativos', label: 'Sistemas Operativos', icon: Monitor, permission: 'catalogs.manage' },
+    { href: '/responsables', label: 'Responsables', icon: Users, permission: 'catalogs.manage' },
 ];
 
 const ASSET_LINKS: NavItem[] = [
-    { href: '/computadoras', label: 'Computadoras', icon: Monitor },
-    { href: '/impresoras', label: 'Impresoras', icon: Printer },
-    { href: '/contabilletes', label: 'Contadoras Billetes', icon: Banknote },
+    { href: '/computadoras', label: 'Computadoras', icon: Monitor, permission: 'computadoras.view' },
+    { href: '/impresoras', label: 'Impresoras', icon: Printer, permission: 'impresoras.view' },
+    { href: '/contabilletes', label: 'Contadoras Billetes', icon: Banknote, permission: 'contabilletes.manage' },
 ];
 
 const OPERATION_LINKS: NavItem[] = [
-    { href: '/mantenimientos', label: 'Mantenimientos', icon: Wrench },
-    { href: '/informes-impresora', label: 'Informes Impresoras', icon: FileText },
-    { href: '/bitacora', label: 'Bitácora de Cambios', icon: History },
-    { href: '/servicios-internet', label: 'Servicios Internet', icon: Globe },
+    { href: '/mantenimientos', label: 'Mantenimientos', icon: Wrench, permission: 'mantenimientos.manage' },
+    { href: '/informes-impresora', label: 'Informes Impresoras', icon: FileText, permission: 'informes.manage' },
+    { href: '/bitacora', label: 'Bitácora de Cambios', icon: History, permission: 'bitacora.view' },
+    { href: '/servicios-internet', label: 'Servicios Internet', icon: Globe, permission: 'internet.manage' },
 ];
 
 const SECURITY_LINKS: NavItem[] = [
-    { href: '/usuarios', label: 'Usuarios', icon: Users },
-    { href: '/roles', label: 'Roles & Permisos', icon: ShieldCheck },
+    { href: '/usuarios', label: 'Usuarios', icon: Users, permission: 'users.manage' },
+    { href: '/roles', label: 'Roles & Permisos', icon: ShieldCheck, permission: 'roles.manage' },
     { href: '/profile', label: 'Mi Perfil', icon: SlidersHorizontal },
 ];
 
@@ -83,11 +85,38 @@ export default function AdminLayout({ title, subtitle, children, actions }: Admi
     useSpotlight();
 
     const page = usePage<SharedProps>();
+    const { can } = usePermissions();
     const currentUrl = page.url;
     const user = page.props.auth?.user;
     const flash = (page.flash ?? {}) as Record<string, unknown>;
     const toast = typeof flash.toast === 'string' ? flash.toast : null;
     const flashError = typeof flash.error === 'string' ? flash.error : null;
+
+    const canDashboard = can('dashboard.view');
+    const canCatalogs = can('catalogs.manage');
+    const canManageUsers = can('users.manage');
+
+    const visibleAssets = useMemo(() => ASSET_LINKS.filter((item) => !item.permission || can(item.permission)), [can]);
+    const visibleOperations = useMemo(
+        () => OPERATION_LINKS.filter((item) => !item.permission || can(item.permission)),
+        [can],
+    );
+    const visibleSecurity = useMemo(
+        () => SECURITY_LINKS.filter((item) => !item.permission || can(item.permission)),
+        [can],
+    );
+
+    const homeHref = useMemo(() => {
+        if (canDashboard) return '/dashboard';
+        if (visibleAssets.length > 0) return visibleAssets[0].href;
+        if (visibleOperations.length > 0) return visibleOperations[0].href;
+        if (canCatalogs) return '/agencias';
+        if (visibleSecurity.length > 0) return visibleSecurity[0].href;
+        return '/profile';
+    }, [canCatalogs, canDashboard, visibleAssets, visibleOperations, visibleSecurity]);
+
+    const primaryRoleLabel =
+        user?.roles && user.roles.length > 0 ? user.roles.map((r) => r.name).join(', ') : 'Sin rol asignado';
 
     const isCatalogActive = CATALOG_LINKS.some((l) => currentUrl.startsWith(l.href));
     const [catalogsOpen, setCatalogsOpen] = useState(isCatalogActive);
@@ -131,7 +160,7 @@ export default function AdminLayout({ title, subtitle, children, actions }: Admi
             >
                 <div className="flex min-h-0 flex-1 flex-col">
                     <div className="mb-5 flex items-center justify-between border-b border-slate-700/60 px-2 pb-4">
-                        <Link href="/dashboard" className="group flex items-center gap-3">
+                        <Link href={homeHref} className="group flex items-center gap-3">
                             <span
                                 className="flex h-10 w-10 items-center justify-center rounded-xl font-extrabold text-white shadow-lg ring-2 ring-white/20 transition group-hover:scale-105"
                                 style={{ background: 'var(--theme-btn)' }}
@@ -158,95 +187,123 @@ export default function AdminLayout({ title, subtitle, children, actions }: Admi
                     </div>
 
                     <nav className="flex-1 space-y-1 overflow-y-auto pr-1 text-sm">
-                        <p className="px-3 pb-1 text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase">
-                            Principal
-                        </p>
-                        <Link href="/dashboard" className={navItemClass(isActive('/dashboard'))}>
-                            <LayoutDashboard className="h-4 w-4 shrink-0" />
-                            <span>Panel de Control TI</span>
-                        </Link>
+                        {canDashboard && (
+                            <>
+                                <p className="px-3 pb-1 text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase">
+                                    Principal
+                                </p>
+                                <Link href="/dashboard" className={navItemClass(isActive('/dashboard'))}>
+                                    <LayoutDashboard className="h-4 w-4 shrink-0" />
+                                    <span>Panel de Control TI</span>
+                                </Link>
+                            </>
+                        )}
 
-                        <p className="px-3 pt-4 pb-1 text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase">
-                            Inventarios
-                        </p>
-                        <button
-                            type="button"
-                            onClick={() => setCatalogsOpen((v) => !v)}
-                            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition ${
-                                isCatalogActive
-                                    ? 'bg-white/10 font-medium text-white'
-                                    : 'text-slate-300 hover:bg-white/6 hover:text-white'
-                            }`}
-                        >
-                            <span className="flex items-center gap-3">
-                                <SlidersHorizontal className="h-4 w-4 shrink-0" />
-                                Gestión PC
-                            </span>
-                            <ChevronDown
-                                className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
-                                    catalogsOpen ? 'rotate-180' : ''
-                                }`}
-                            />
-                        </button>
+                        {(canCatalogs || visibleAssets.length > 0) && (
+                            <>
+                                <p className="px-3 pt-4 pb-1 text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase">
+                                    Inventarios
+                                </p>
+                                {canCatalogs && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={() => setCatalogsOpen((v) => !v)}
+                                            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition ${
+                                                isCatalogActive
+                                                    ? 'bg-white/10 font-medium text-white'
+                                                    : 'text-slate-300 hover:bg-white/6 hover:text-white'
+                                            }`}
+                                        >
+                                            <span className="flex items-center gap-3">
+                                                <SlidersHorizontal className="h-4 w-4 shrink-0" />
+                                                Gestión PC
+                                            </span>
+                                            <ChevronDown
+                                                className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
+                                                    catalogsOpen ? 'rotate-180' : ''
+                                                }`}
+                                            />
+                                        </button>
 
-                        {catalogsOpen && (
-                            <div className="animate-fade-in mt-1 ml-4 space-y-0.5 border-l border-slate-700/70 pl-2.5">
-                                {CATALOG_LINKS.map((item) => {
+                                        {catalogsOpen && (
+                                            <div className="animate-fade-in mt-1 ml-4 space-y-0.5 border-l border-slate-700/70 pl-2.5">
+                                                {CATALOG_LINKS.map((item) => {
+                                                    const Icon = item.icon;
+                                                    const active = isActive(item.href);
+                                                    return (
+                                                        <Link
+                                                            key={item.href}
+                                                            href={item.href}
+                                                            className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition ${
+                                                                active
+                                                                    ? 'bg-white/12 font-semibold text-white'
+                                                                    : 'text-slate-400 hover:bg-white/6 hover:text-slate-100'
+                                                            }`}
+                                                        >
+                                                            <Icon className="h-3.5 w-3.5 shrink-0" />
+                                                            {item.label}
+                                                        </Link>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
+                                    </>
+                                )}
+
+                                {visibleAssets.map((item) => {
                                     const Icon = item.icon;
-                                    const active = isActive(item.href);
                                     return (
                                         <Link
                                             key={item.href}
                                             href={item.href}
-                                            className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition ${
-                                                active
-                                                    ? 'bg-white/12 font-semibold text-white'
-                                                    : 'text-slate-400 hover:bg-white/6 hover:text-slate-100'
-                                            }`}
+                                            className={navItemClass(isActive(item.href))}
                                         >
-                                            <Icon className="h-3.5 w-3.5 shrink-0" />
-                                            {item.label}
+                                            <Icon className="h-4 w-4 shrink-0" />
+                                            <span>{item.label}</span>
                                         </Link>
                                     );
                                 })}
-                            </div>
+                            </>
                         )}
 
-                        {ASSET_LINKS.map((item) => {
-                            const Icon = item.icon;
-                            return (
-                                <Link key={item.href} href={item.href} className={navItemClass(isActive(item.href))}>
-                                    <Icon className="h-4 w-4 shrink-0" />
-                                    <span>{item.label}</span>
-                                </Link>
-                            );
-                        })}
+                        {visibleOperations.length > 0 && (
+                            <>
+                                <p className="px-3 pt-4 pb-1 text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase">
+                                    Operaciones
+                                </p>
+                                {visibleOperations.map((item) => {
+                                    const Icon = item.icon;
+                                    return (
+                                        <Link
+                                            key={item.href}
+                                            href={item.href}
+                                            className={navItemClass(isActive(item.href))}
+                                        >
+                                            <Icon className="h-4 w-4 shrink-0" />
+                                            <span>{item.label}</span>
+                                        </Link>
+                                    );
+                                })}
+                            </>
+                        )}
 
-                        <p className="px-3 pt-4 pb-1 text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase">
-                            Operaciones
-                        </p>
-                        {OPERATION_LINKS.map((item) => {
-                            const Icon = item.icon;
-                            return (
-                                <Link key={item.href} href={item.href} className={navItemClass(isActive(item.href))}>
-                                    <Icon className="h-4 w-4 shrink-0" />
-                                    <span>{item.label}</span>
+                        {canDashboard && (
+                            <>
+                                <p className="px-3 pt-4 pb-1 text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase">
+                                    Análisis
+                                </p>
+                                <Link href="/mapa-peru" className={navItemClass(isActive('/mapa-peru'))}>
+                                    <MapPin className="h-4 w-4 shrink-0" />
+                                    <span>Mapa de Perú</span>
                                 </Link>
-                            );
-                        })}
-
-                        <p className="px-3 pt-4 pb-1 text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase">
-                            Análisis
-                        </p>
-                        <Link href="/mapa-peru" className={navItemClass(isActive('/mapa-peru'))}>
-                            <MapPin className="h-4 w-4 shrink-0" />
-                            <span>Mapa de Perú</span>
-                        </Link>
+                            </>
+                        )}
 
                         <p className="px-3 pt-4 pb-1 text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase">
                             Seguridad
                         </p>
-                        {SECURITY_LINKS.map((item) => {
+                        {visibleSecurity.map((item) => {
                             const Icon = item.icon;
                             return (
                                 <Link key={item.href} href={item.href} className={navItemClass(isActive(item.href))}>
@@ -303,21 +360,23 @@ export default function AdminLayout({ title, subtitle, children, actions }: Admi
                         <div className="flex flex-wrap items-center gap-2.5">
                             {actions}
                             <ThemeSwitcher variant="light" />
-                            <button
-                                type="button"
-                                onClick={() => setRegisterOpen(true)}
-                                title="Nuevo usuario"
-                                aria-label="Nuevo usuario"
-                                className="glass-static inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-700 transition hover:border-orange-300/70 hover:text-slate-900"
-                            >
-                                <UserPlus className="h-4 w-4" />
-                            </button>
+                            {canManageUsers && (
+                                <button
+                                    type="button"
+                                    onClick={() => setRegisterOpen(true)}
+                                    title="Nuevo usuario"
+                                    aria-label="Nuevo usuario"
+                                    className="glass-static inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-700 transition hover:border-orange-300/70 hover:text-slate-900"
+                                >
+                                    <UserPlus className="h-4 w-4" />
+                                </button>
+                            )}
 
                             {user && (
                                 <div className="glass-static flex items-center gap-2 rounded-xl py-1 pr-1.5 pl-1.5">
                                     <Link
                                         href="/profile"
-                                        title={`Mi perfil (${user.name})`}
+                                        title={`Mi perfil (${user.name} · ${primaryRoleLabel})`}
                                         className="flex items-center gap-2 rounded-lg pr-1 transition hover:opacity-85"
                                     >
                                         <span
@@ -326,12 +385,12 @@ export default function AdminLayout({ title, subtitle, children, actions }: Admi
                                         >
                                             {userInitials(user.name)}
                                         </span>
-                                        <span className="hidden max-w-36 leading-tight sm:block">
+                                        <span className="hidden max-w-40 leading-tight sm:block">
                                             <span className="block truncate text-xs font-bold text-slate-800">
                                                 {user.name}
                                             </span>
                                             <span className="block truncate text-[10px] text-slate-500">
-                                                {user.email}
+                                                {primaryRoleLabel}
                                             </span>
                                         </span>
                                     </Link>
@@ -354,79 +413,88 @@ export default function AdminLayout({ title, subtitle, children, actions }: Admi
                 </main>
             </div>
 
-            <Modal
-                open={registerOpen}
-                title="Registrar Nuevo Usuario TI"
-                onClose={() => setRegisterOpen(false)}
-                maxWidth="md"
-            >
-                <Form action="/register" method="post" onSuccess={() => setRegisterOpen(false)} className="space-y-4">
-                    {({ errors, processing }) => (
-                        <>
-                            <div>
-                                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                                    Nombre completo
-                                </label>
-                                <input
-                                    name="name"
-                                    required
-                                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-500/20 focus:outline-none"
-                                />
-                                {errors.name && <p className="mt-1 text-xs text-rose-600">{errors.name}</p>}
-                            </div>
-                            <div>
-                                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                                    Correo electrónico
-                                </label>
-                                <input
-                                    type="email"
-                                    name="email"
-                                    required
-                                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-500/20 focus:outline-none"
-                                />
-                                {errors.email && <p className="mt-1 text-xs text-rose-600">{errors.email}</p>}
-                            </div>
-                            <div>
-                                <label className="mb-1 block text-xs font-semibold text-slate-700">Contraseña</label>
-                                <input
-                                    type="password"
-                                    name="password"
-                                    required
-                                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-500/20 focus:outline-none"
-                                />
-                                {errors.password && <p className="mt-1 text-xs text-rose-600">{errors.password}</p>}
-                            </div>
-                            <div>
-                                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                                    Confirmar contraseña
-                                </label>
-                                <input
-                                    type="password"
-                                    name="password_confirmation"
-                                    required
-                                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-500/20 focus:outline-none"
-                                />
-                            </div>
-                            <div className="flex justify-end gap-2 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setRegisterOpen(false)}
-                                    className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="theme-btn rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm disabled:opacity-50"
-                                >
-                                    {processing ? 'Guardando...' : 'Crear Usuario'}
-                                </button>
-                            </div>
-                        </>
-                    )}
-                </Form>
-            </Modal>
+            {canManageUsers && (
+                <Modal
+                    open={registerOpen}
+                    title="Registrar Nuevo Usuario TI"
+                    onClose={() => setRegisterOpen(false)}
+                    maxWidth="md"
+                >
+                    <Form
+                        action="/register"
+                        method="post"
+                        onSuccess={() => setRegisterOpen(false)}
+                        className="space-y-4"
+                    >
+                        {({ errors, processing }) => (
+                            <>
+                                <div>
+                                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                        Nombre completo
+                                    </label>
+                                    <input
+                                        name="name"
+                                        required
+                                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-500/20 focus:outline-none"
+                                    />
+                                    {errors.name && <p className="mt-1 text-xs text-rose-600">{errors.name}</p>}
+                                </div>
+                                <div>
+                                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                        Correo electrónico
+                                    </label>
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        required
+                                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-500/20 focus:outline-none"
+                                    />
+                                    {errors.email && <p className="mt-1 text-xs text-rose-600">{errors.email}</p>}
+                                </div>
+                                <div>
+                                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                        Contraseña
+                                    </label>
+                                    <input
+                                        type="password"
+                                        name="password"
+                                        required
+                                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-500/20 focus:outline-none"
+                                    />
+                                    {errors.password && <p className="mt-1 text-xs text-rose-600">{errors.password}</p>}
+                                </div>
+                                <div>
+                                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                        Confirmar contraseña
+                                    </label>
+                                    <input
+                                        type="password"
+                                        name="password_confirmation"
+                                        required
+                                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-500/20 focus:outline-none"
+                                    />
+                                </div>
+                                <div className="flex justify-end gap-2 pt-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setRegisterOpen(false)}
+                                        className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                                    >
+                                        Cancelar
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        disabled={processing}
+                                        className="theme-btn rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm disabled:opacity-50"
+                                    >
+                                        {processing ? 'Guardando...' : 'Crear Usuario'}
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                    </Form>
+                </Modal>
+            )}
         </div>
     );
 }

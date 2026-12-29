@@ -8,11 +8,21 @@ pub struct HandleInertiaRequests;
 
 impl inertia::Middleware for HandleInertiaRequests {
     async fn share(&self, request: &Request) -> laravel::Result<Props> {
-        let user: Option<User> = request.user().await?;
+        let mut user: Option<User> = request.user().await?;
+        let permissions = match &mut user {
+            Some(u) => {
+                u.load(User::roles).await?;
+                u.permission_slugs().await?
+            }
+            None => Vec::new(),
+        };
 
         Ok(props! {
             name => laravel::config().app.name.clone(),
-            auth => json!({ "user": user }),
+            auth => json!({
+                "user": user,
+                "permissions": permissions,
+            }),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
         })
     }

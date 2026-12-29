@@ -5,6 +5,7 @@ import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
 import SearchableSelect from '../../components/SearchableSelect';
 import StatusBadge from '../../components/StatusBadge';
+import { usePermissions } from '../../hooks/usePermissions';
 import { useReactiveFilters } from '../../hooks/useReactiveFilters';
 import AdminLayout from '../../layouts/AdminLayout';
 import type { Agencia, Impresora, Marca, Modelo, Oficina, Paginator, Responsable } from '../../types';
@@ -37,6 +38,10 @@ export default function Impresoras({
     estados,
     tipos_conexion,
 }: Props) {
+    const { can } = usePermissions();
+    const canManage = can('impresoras.manage');
+    const canInformes = can('informes.manage');
+
     const [creating, setCreating] = useState(false);
     const [editing, setEditing] = useState<Impresora | null>(null);
 
@@ -88,27 +93,26 @@ export default function Impresoras({
     };
 
     return (
-        <AdminLayout
-            title="Inventario de Impresoras y Térmicas POS"
-            actions={
-                <>
-                    <a
-                        href={`/impresoras-export/excel?${qs.toString()}`}
-                        className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
-                    >
-                        ⬇ Exportar CSV / Excel
-                    </a>
-                    <button
-                        type="button"
-                        onClick={() => setCreating(true)}
-                        className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700"
-                    >
-                        + Nueva Impresora
-                    </button>
-                </>
-            }
-        >
+        <AdminLayout title="Inventario de Impresoras y Térmicas POS">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                {canManage && (
+                    <div className="mb-4 flex flex-wrap items-center justify-end gap-2.5">
+                        <a
+                            href={`/impresoras-export/excel?${qs.toString()}`}
+                            className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                        >
+                            ⬇ Exportar CSV / Excel
+                        </a>
+                        <button
+                            type="button"
+                            onClick={() => setCreating(true)}
+                            className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700"
+                        >
+                            + Nueva Impresora
+                        </button>
+                    </div>
+                )}
+
                 <div className="mb-5 flex flex-wrap items-center gap-2.5">
                     <div className="relative min-w-56 flex-1">
                         {loading ? (
@@ -262,22 +266,26 @@ export default function Impresoras({
                                         <StatusBadge status={imp.estado_impresora} />
                                     </td>
                                     <td className="space-x-1 px-3 py-2.5 text-right whitespace-nowrap">
-                                        <Link
-                                            href={`/impresoras/${imp.id}/informes/create`}
-                                            title="Nuevo informe"
-                                            aria-label="Nuevo informe"
-                                            className="inline-flex items-center justify-center rounded-lg border border-sky-200 bg-sky-50 p-1.5 text-sky-800 transition hover:bg-sky-100"
-                                        >
-                                            <FilePlus2 className="h-3.5 w-3.5" />
-                                        </Link>
-                                        <Link
-                                            href={`/impresoras/${imp.id}/informes/historial`}
-                                            title="Historial de informes"
-                                            aria-label="Historial de informes"
-                                            className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
-                                        >
-                                            <History className="h-3.5 w-3.5" />
-                                        </Link>
+                                        {canInformes && (
+                                            <>
+                                                <Link
+                                                    href={`/impresoras/${imp.id}/informes/create`}
+                                                    title="Nuevo informe"
+                                                    aria-label="Nuevo informe"
+                                                    className="inline-flex items-center justify-center rounded-lg border border-sky-200 bg-sky-50 p-1.5 text-sky-800 transition hover:bg-sky-100"
+                                                >
+                                                    <FilePlus2 className="h-3.5 w-3.5" />
+                                                </Link>
+                                                <Link
+                                                    href={`/impresoras/${imp.id}/informes/historial`}
+                                                    title="Historial de informes"
+                                                    aria-label="Historial de informes"
+                                                    className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
+                                                >
+                                                    <History className="h-3.5 w-3.5" />
+                                                </Link>
+                                            </>
+                                        )}
                                         <Link
                                             href={`/impresoras/${imp.id}/hoja-vida`}
                                             title="Hoja de vida"
@@ -286,28 +294,32 @@ export default function Impresoras({
                                         >
                                             <FileText className="h-3.5 w-3.5" />
                                         </Link>
-                                        <button
-                                            type="button"
-                                            onClick={() => setEditing(imp)}
-                                            title="Editar"
-                                            aria-label="Editar"
-                                            className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
-                                        >
-                                            <Pencil className="h-3.5 w-3.5" />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                if (confirm(`¿Eliminar impresora "${imp.serie_impresora}"?`)) {
-                                                    router.delete(`/impresoras/${imp.id}`);
-                                                }
-                                            }}
-                                            title="Eliminar"
-                                            aria-label="Eliminar"
-                                            className="inline-flex items-center justify-center rounded-lg border border-rose-200 p-1.5 text-rose-700 transition hover:bg-rose-50"
-                                        >
-                                            <Trash2 className="h-3.5 w-3.5" />
-                                        </button>
+                                        {canManage && (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setEditing(imp)}
+                                                    title="Editar"
+                                                    aria-label="Editar"
+                                                    className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
+                                                >
+                                                    <Pencil className="h-3.5 w-3.5" />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        if (confirm(`¿Eliminar impresora "${imp.serie_impresora}"?`)) {
+                                                            router.delete(`/impresoras/${imp.id}`);
+                                                        }
+                                                    }}
+                                                    title="Eliminar"
+                                                    aria-label="Eliminar"
+                                                    className="inline-flex items-center justify-center rounded-lg border border-rose-200 p-1.5 text-rose-700 transition hover:bg-rose-50"
+                                                >
+                                                    <Trash2 className="h-3.5 w-3.5" />
+                                                </button>
+                                            </>
+                                        )}
                                     </td>
                                 </tr>
                             ))}
@@ -324,7 +336,7 @@ export default function Impresoras({
             </div>
 
             <Modal
-                open={creating || editing !== null}
+                open={canManage && (creating || editing !== null)}
                 title={editing ? 'Editar Impresora' : 'Registrar Impresora'}
                 onClose={() => {
                     setCreating(false);

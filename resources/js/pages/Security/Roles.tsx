@@ -24,6 +24,9 @@ const EMPTY_FORM: RoleFormState = {
     permission_ids: [],
 };
 
+const ADMIN_ROLE_SLUG = 'administrador-ti';
+const PROTECTED_ADMIN_SLUGS = new Set(['users.manage', 'roles.manage']);
+
 export default function Roles({ roles, permissions }: Props) {
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<Role | null>(null);
@@ -41,6 +44,15 @@ export default function Roles({ roles, permissions }: Props) {
         return Array.from(map.entries());
     }, [permissions]);
 
+    const protectedAdminPermIds = useMemo(
+        () => permissions.filter((p) => PROTECTED_ADMIN_SLUGS.has(p.slug)).map((p) => p.id),
+        [permissions],
+    );
+
+    const isEditingAdminRole = editing?.slug === ADMIN_ROLE_SLUG;
+
+    const isPermLocked = (perm: Permission) => isEditingAdminRole && PROTECTED_ADMIN_SLUGS.has(perm.slug);
+
     const openCreate = () => {
         setEditing(null);
         setForm(EMPTY_FORM);
@@ -49,12 +61,16 @@ export default function Roles({ roles, permissions }: Props) {
     };
 
     const openEdit = (role: Role) => {
+        const initialIds = (role.permissions ?? []).map((p) => p.id);
+        const mergedIds =
+            role.slug === ADMIN_ROLE_SLUG ? Array.from(new Set([...initialIds, ...protectedAdminPermIds])) : initialIds;
+
         setEditing(role);
         setForm({
             name: role.name,
             slug: role.slug,
             description: role.description ?? '',
-            permission_ids: (role.permissions ?? []).map((p) => p.id),
+            permission_ids: mergedIds,
         });
         setErrors({});
         setModalOpen(true);
@@ -66,12 +82,15 @@ export default function Roles({ roles, permissions }: Props) {
         setErrors({});
     };
 
-    const togglePermission = (permissionId: number) => {
+    const togglePermission = (perm: Permission) => {
+        if (isPermLocked(perm)) {
+            return;
+        }
         setForm((prev) => ({
             ...prev,
-            permission_ids: prev.permission_ids.includes(permissionId)
-                ? prev.permission_ids.filter((id) => id !== permissionId)
-                : [...prev.permission_ids, permissionId],
+            permission_ids: prev.permission_ids.includes(perm.id)
+                ? prev.permission_ids.filter((id) => id !== perm.id)
+                : [...prev.permission_ids, perm.id],
         }));
     };
 
@@ -82,7 +101,9 @@ export default function Roles({ roles, permissions }: Props) {
         setForm((prev) => ({
             ...prev,
             permission_ids: allSelected
-                ? prev.permission_ids.filter((id) => !ids.includes(id))
+                ? prev.permission_ids.filter(
+                      (id) => !ids.includes(id) || (isEditingAdminRole && protectedAdminPermIds.includes(id)),
+                  )
                 : Array.from(new Set([...prev.permission_ids, ...ids])),
         }));
     };
@@ -92,7 +113,10 @@ export default function Roles({ roles, permissions }: Props) {
     };
 
     const clearAllPermissions = () => {
-        setForm((prev) => ({ ...prev, permission_ids: [] }));
+        setForm((prev) => ({
+            ...prev,
+            permission_ids: isEditingAdminRole ? [...protectedAdminPermIds] : [],
+        }));
     };
 
     const submit = (e: FormEvent) => {
@@ -136,20 +160,20 @@ export default function Roles({ roles, permissions }: Props) {
     };
 
     return (
-        <AdminLayout
-            title="Roles & Permisos"
-            actions={
+        <AdminLayout title="Roles & Permisos">
+            <div className="mb-4 flex flex-wrap items-center justify-end gap-2.5">
                 <button
                     type="button"
                     onClick={openCreate}
-                    title="Nuevo rol"
-                    aria-label="Nuevo rol"
-                    className="theme-btn inline-flex items-center justify-center rounded-xl p-2.5 text-white shadow-sm"
+                    className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700"
                 >
-                    <Plus className="h-4 w-4" />
+                    <span className="inline-flex items-center gap-1.5">
+                        <Plus className="h-3.5 w-3.5" />
+                        Nuevo Rol
+                    </span>
                 </button>
-            }
-        >
+            </div>
+
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {roles.length === 0 && (
                     <div className="animate-slide-up rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 md:col-span-2 xl:col-span-3">
@@ -385,10 +409,13 @@ export default function Roles({ roles, permissions }: Props) {
                                         <div className="grid gap-1.5 sm:grid-cols-2">
                                             {perms.map((p) => {
                                                 const checked = form.permission_ids.includes(p.id);
+                                                const locked = isPermLocked(p);
                                                 return (
                                                     <label
                                                         key={p.id}
-                                                        className={`flex cursor-pointer items-start gap-2 rounded-lg border px-2.5 py-2 text-xs transition ${
+                                                        className={`flex items-start gap-2 rounded-lg border px-2.5 py-2 text-xs transition ${
+                                                            locked ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'
+                                                        } ${
                                                             checked
                                                                 ? 'border-slate-400 bg-slate-50'
                                                                 : 'border-slate-100 hover:bg-slate-50/70'
@@ -397,11 +424,19 @@ export default function Roles({ roles, permissions }: Props) {
                                                         <input
                                                             type="checkbox"
                                                             checked={checked}
-                                                            onChange={() => togglePermission(p.id)}
-                                                            className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 accent-slate-800"
+                                                            disabled={locked}
+                                                            onChange={() => togglePermission(p)}
+                                                            className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 accent-slate-800 disabled:cursor-not-allowed"
                                                         />
-                                                        <div className="min-w-0">
-                                                            <div className="font-semibold text-slate-800">{p.name}</div>
+                                                        <div className="min-w-0 flex-1">
+                                                            <div className="flex items-center justify-between gap-1">
+                                                                <span className="font-semibold text-slate-800">
+                                                                    {p.name}
+                                                                </span>
+                                                                {locked && (
+                                                                    <Lock className="h-3 w-3 shrink-0 text-amber-700" />
+                                                                )}
+                                                            </div>
                                                             <div className="font-mono text-[10px] text-slate-400">
                                                                 {p.slug}
                                                             </div>

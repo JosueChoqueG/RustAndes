@@ -58,12 +58,9 @@ export default function Login() {
                                 {processing ? 'Ingresando...' : 'Iniciar Sesión'}
                             </button>
 
-                            <div className="flex items-center justify-between pt-2 text-xs text-slate-500">
+                            <div className="pt-2 text-center text-xs text-slate-500">
                                 <Link href="/" className="hover:text-slate-800">
                                     ← Inicio
-                                </Link>
-                                <Link href="/register" className="font-semibold text-amber-700 hover:underline">
-                                    Crear cuenta
                                 </Link>
                             </div>
                         </>

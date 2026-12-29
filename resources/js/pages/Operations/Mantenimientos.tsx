@@ -96,21 +96,7 @@ export default function Mantenimientos({
     };
 
     return (
-        <AdminLayout
-            title="Gestión Unificada de Mantenimientos"
-            actions={
-                <button
-                    type="button"
-                    onClick={() => {
-                        setSelectedType('equipo');
-                        setCreating(true);
-                    }}
-                    className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700"
-                >
-                    + Registrar Mantenimiento
-                </button>
-            }
-        >
+        <AdminLayout title="Gestión Unificada de Mantenimientos">
             <div className="mb-6 grid gap-4 sm:grid-cols-4">
                 <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
                     <div className="text-xs text-slate-500">Total Histórico</div>
@@ -131,6 +117,19 @@ export default function Mantenimientos({
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <div className="mb-4 flex flex-wrap items-center justify-end gap-2.5">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setSelectedType('equipo');
+                            setCreating(true);
+                        }}
+                        className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700"
+                    >
+                        + Registrar Mantenimiento
+                    </button>
+                </div>
+
                 <div className="mb-5 flex flex-wrap items-center gap-2.5">
                     <div className="relative min-w-56 flex-1">
                         {loading ? (

@@ -1,9 +1,10 @@
 import { router, usePage } from '@inertiajs/react';
-import { Loader2, Pencil, Plus, RotateCcw, Search, ShieldCheck, Trash2, Users, X } from 'lucide-react';
+import { Loader2, Lock, Pencil, Plus, RotateCcw, Search, ShieldCheck, Trash2, Users, X } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
 import SearchableSelect from '../../components/SearchableSelect';
+import { usePermissions } from '../../hooks/usePermissions';
 import { useReactiveFilters } from '../../hooks/useReactiveFilters';
 import AdminLayout from '../../layouts/AdminLayout';
 import type { AuthUser, Paginator, Role, SharedProps } from '../../types';
@@ -33,9 +34,22 @@ const EMPTY_FORM: UserFormState = {
     role_ids: [],
 };
 
+const ADMIN_ROLE_SLUG = 'administrador-ti';
+
+function isPrivilegedRole(role: Role): boolean {
+    if (role.slug === ADMIN_ROLE_SLUG) return true;
+    return (role.permissions ?? []).some((p) => p.slug === 'roles.manage' || p.slug === 'users.manage');
+}
+
+function userIsSystemAdmin(user: AuthUser): boolean {
+    return (user.roles ?? []).some((r) => r.slug === ADMIN_ROLE_SLUG);
+}
+
 export default function Usuarios({ usuarios, roles, filters }: Props) {
     const { props } = usePage<SharedProps>();
+    const { can } = usePermissions();
     const currentUser = props.auth?.user;
+    const canManageRoles = can('roles.manage');
 
     const [search, setSearch] = useState(filters.search ?? '');
     const [roleFilter, setRoleFilter] = useState(filters.role_id ? String(filters.role_id) : '');
@@ -74,6 +88,9 @@ export default function Usuarios({ usuarios, roles, filters }: Props) {
     };
 
     const openEdit = (user: AuthUser) => {
+        if (!canManageRoles && userIsSystemAdmin(user)) {
+            return;
+        }
         setEditing(user);
         setForm({
             name: user.name,
@@ -92,12 +109,31 @@ export default function Usuarios({ usuarios, roles, filters }: Props) {
         setErrors({});
     };
 
-    const toggleRole = (roleId: number) => {
+    const isRoleLocked = (role: Role): boolean => {
+        if (!canManageRoles && isPrivilegedRole(role)) {
+            return true;
+        }
+        if (
+            editing &&
+            currentUser &&
+            editing.id === currentUser.id &&
+            role.slug === ADMIN_ROLE_SLUG &&
+            userIsSystemAdmin(editing)
+        ) {
+            return true;
+        }
+        return false;
+    };
+
+    const toggleRole = (role: Role) => {
+        if (isRoleLocked(role)) {
+            return;
+        }
         setForm((prev) => ({
             ...prev,
-            role_ids: prev.role_ids.includes(roleId)
-                ? prev.role_ids.filter((id) => id !== roleId)
-                : [...prev.role_ids, roleId],
+            role_ids: prev.role_ids.includes(role.id)
+                ? prev.role_ids.filter((id) => id !== role.id)
+                : [...prev.role_ids, role.id],
         }));
     };
 
@@ -140,27 +176,30 @@ export default function Usuarios({ usuarios, roles, filters }: Props) {
         if (currentUser && currentUser.id === user.id) {
             return;
         }
+        if (!canManageRoles && userIsSystemAdmin(user)) {
+            return;
+        }
         if (confirm(`¿Eliminar al usuario "${user.name}" (${user.email})?`)) {
             router.delete(`/usuarios/${user.id}`);
         }
     };
 
     return (
-        <AdminLayout
-            title="Usuarios"
-            actions={
-                <button
-                    type="button"
-                    onClick={openCreate}
-                    title="Nuevo usuario"
-                    aria-label="Nuevo usuario"
-                    className="theme-btn inline-flex items-center justify-center rounded-xl p-2.5 text-white shadow-sm"
-                >
-                    <Plus className="h-4 w-4" />
-                </button>
-            }
-        >
+        <AdminLayout title="Usuarios">
             <div className="animate-slide-up rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+                <div className="mb-4 flex flex-wrap items-center justify-end gap-2.5">
+                    <button
+                        type="button"
+                        onClick={openCreate}
+                        className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700"
+                    >
+                        <span className="inline-flex items-center gap-1.5">
+                            <Plus className="h-3.5 w-3.5" />
+                            Nuevo Usuario
+                        </span>
+                    </button>
+                </div>
+
                 <div className="mb-5 flex flex-wrap items-center gap-2.5">
                     <div className="relative min-w-56 flex-1 sm:max-w-sm">
                         {loading ? (
@@ -237,6 +276,8 @@ export default function Usuarios({ usuarios, roles, filters }: Props) {
                             )}
                             {usuarios.data.map((u) => {
                                 const isSelf = currentUser?.id === u.id;
+                                const protectedAdmin = !canManageRoles && userIsSystemAdmin(u);
+
                                 return (
                                     <tr key={u.id} className="transition hover:bg-slate-50">
                                         <td className="px-3 py-3">
@@ -280,18 +321,27 @@ export default function Usuarios({ usuarios, roles, filters }: Props) {
                                             <button
                                                 type="button"
                                                 onClick={() => openEdit(u)}
-                                                title="Editar usuario"
+                                                disabled={protectedAdmin}
+                                                title={
+                                                    protectedAdmin
+                                                        ? 'Requiere permiso Gestionar Roles para editar a un Administrador TI'
+                                                        : 'Editar usuario'
+                                                }
                                                 aria-label="Editar usuario"
-                                                className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100"
+                                                className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
                                             >
                                                 <Pencil className="h-3.5 w-3.5" />
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => handleDelete(u)}
-                                                disabled={isSelf}
+                                                disabled={isSelf || protectedAdmin}
                                                 title={
-                                                    isSelf ? 'No puedes eliminar tu propia cuenta' : 'Eliminar usuario'
+                                                    isSelf
+                                                        ? 'No puedes eliminar tu propia cuenta'
+                                                        : protectedAdmin
+                                                          ? 'Requiere permiso Gestionar Roles para eliminar a un Administrador TI'
+                                                          : 'Eliminar usuario'
                                                 }
                                                 aria-label="Eliminar usuario"
                                                 className="inline-flex items-center justify-center rounded-lg border border-rose-200 p-1.5 text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40"
@@ -387,10 +437,13 @@ export default function Usuarios({ usuarios, roles, filters }: Props) {
                             <div className="grid gap-2 sm:grid-cols-2">
                                 {roles.map((r) => {
                                     const checked = form.role_ids.includes(r.id);
+                                    const locked = isRoleLocked(r);
                                     return (
                                         <label
                                             key={r.id}
-                                            className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition ${
+                                            className={`flex items-start gap-2.5 rounded-xl border p-3 transition ${
+                                                locked ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
+                                            } ${
                                                 checked
                                                     ? 'border-slate-400 bg-slate-50 shadow-2xs'
                                                     : 'border-slate-200 bg-white hover:bg-slate-50/70'
@@ -399,11 +452,17 @@ export default function Usuarios({ usuarios, roles, filters }: Props) {
                                             <input
                                                 type="checkbox"
                                                 checked={checked}
-                                                onChange={() => toggleRole(r.id)}
-                                                className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-slate-800"
+                                                disabled={locked}
+                                                onChange={() => toggleRole(r)}
+                                                className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-slate-800 disabled:cursor-not-allowed"
                                             />
-                                            <div className="min-w-0">
-                                                <div className="text-xs font-semibold text-slate-800">{r.name}</div>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center justify-between gap-1">
+                                                    <span className="text-xs font-semibold text-slate-800">
+                                                        {r.name}
+                                                    </span>
+                                                    {locked && <Lock className="h-3 w-3 shrink-0 text-amber-700" />}
+                                                </div>
                                                 {r.description && (
                                                     <div className="mt-0.5 line-clamp-2 text-[11px] text-slate-500">
                                                         {r.description}
