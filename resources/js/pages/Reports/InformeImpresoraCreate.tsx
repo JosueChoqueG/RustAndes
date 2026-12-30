@@ -1,6 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '../../layouts/AdminLayout';
+import FormSelect from '../../components/FormSelect';
 import type { Impresora } from '../../types';
 
 interface Props {
@@ -70,7 +71,7 @@ export default function InformeImpresoraCreate({
                                 </div>
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold">Tipo de Informe *</label>
-                                    <select
+                                    <FormSelect
                                         name="tipo_informe"
                                         defaultValue="Mantenimiento"
                                         required
@@ -81,11 +82,11 @@ export default function InformeImpresoraCreate({
                                                 {t}
                                             </option>
                                         ))}
-                                    </select>
+                                    </FormSelect>
                                 </div>
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold">Estado Final *</label>
-                                    <select
+                                    <FormSelect
                                         name="estado_equipo"
                                         defaultValue="OPTIMO"
                                         required
@@ -96,7 +97,7 @@ export default function InformeImpresoraCreate({
                                                 {s}
                                             </option>
                                         ))}
-                                    </select>
+                                    </FormSelect>
                                 </div>
                             </div>
 

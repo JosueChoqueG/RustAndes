@@ -39,6 +39,7 @@ import StatusBadge from '../../components/StatusBadge';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useReactiveFilters } from '../../hooks/useReactiveFilters';
 import AdminLayout from '../../layouts/AdminLayout';
+import FormSelect from '../../components/FormSelect';
 import type {
     Agencia,
     AuthUser,
@@ -1132,7 +1133,7 @@ export default function Impresoras({
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Oficina <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="oficina_id"
                                             defaultValue={editing?.oficina_id ?? ''}
                                             required
@@ -1144,13 +1145,13 @@ export default function Impresoras({
                                                     {o.nombre_oficina} ({o.agencia?.nombre_agencia ?? 'N/A'})
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Responsable
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="responsable_id"
                                             defaultValue={editing?.responsable_id ?? ''}
                                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
@@ -1161,13 +1162,13 @@ export default function Impresoras({
                                                     {r.nombre_responsable}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Tipo de Impresora <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="tipo_impresora"
                                             defaultValue={editing?.tipo_impresora ?? ''}
                                             required
@@ -1179,7 +1180,7 @@ export default function Impresoras({
                                                     {t}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                 </div>
 
@@ -1188,7 +1189,7 @@ export default function Impresoras({
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Marca <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="marca_id"
                                             defaultValue={editing?.marca_id ?? ''}
                                             required
@@ -1200,13 +1201,13 @@ export default function Impresoras({
                                                     {m.nombre_marca}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Modelo <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="modelo_id"
                                             defaultValue={editing?.modelo_id ?? ''}
                                             required
@@ -1218,7 +1219,7 @@ export default function Impresoras({
                                                     {m.nombre_modelo} ({m.marca?.nombre_marca ?? ''})
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
@@ -1240,7 +1241,7 @@ export default function Impresoras({
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Estado
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="estado_impresora"
                                             defaultValue={editing?.estado_impresora ?? 'Operativo'}
                                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
@@ -1250,7 +1251,7 @@ export default function Impresoras({
                                                     {s}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                 </div>
                             </div>
@@ -1266,7 +1267,7 @@ export default function Impresoras({
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Tipo Conexión
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="tipo_conexion"
                                             defaultValue={editing?.tipo_conexion ?? 'ETHERNET'}
                                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
@@ -1277,7 +1278,7 @@ export default function Impresoras({
                                                     {c}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
@@ -1502,7 +1503,7 @@ export default function Impresoras({
                                         <label className="mb-1 block font-semibold text-slate-700">
                                             Tipo Mantenimiento <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="tipo_mantenimiento"
                                             defaultValue="Preventivo"
                                             required
@@ -1513,7 +1514,7 @@ export default function Impresoras({
                                                     {t}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block font-semibold text-slate-700">
@@ -1532,7 +1533,7 @@ export default function Impresoras({
                                     </div>
                                     <div>
                                         <label className="mb-1 block font-semibold text-slate-700">Técnico</label>
-                                        <select
+                                        <FormSelect
                                             name="tecnico_id"
                                             defaultValue={currentUser?.id ?? ''}
                                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
@@ -1543,7 +1544,7 @@ export default function Impresoras({
                                                     {tec.name}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                 </div>
 
@@ -1846,7 +1847,7 @@ export default function Impresoras({
                                             <label className="mb-1 block font-semibold text-slate-700">
                                                 Tipo de Informe <span className="text-rose-600">*</span>
                                             </label>
-                                            <select
+                                            <FormSelect
                                                 name="tipo_informe"
                                                 defaultValue="Mantenimiento"
                                                 required
@@ -1857,7 +1858,7 @@ export default function Impresoras({
                                                         {t}
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </FormSelect>
                                         </div>
                                         <div>
                                             <label className="mb-1 block font-semibold text-slate-700">Copias</label>
@@ -1874,7 +1875,7 @@ export default function Impresoras({
                                             <label className="mb-1 block font-semibold text-slate-700">
                                                 Estado <span className="text-rose-600">*</span>
                                             </label>
-                                            <select
+                                            <FormSelect
                                                 name="estado_equipo"
                                                 defaultValue={informeDefaults.estadoDefault}
                                                 required
@@ -1885,7 +1886,7 @@ export default function Impresoras({
                                                         {s}
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </FormSelect>
                                         </div>
                                     </div>
                                     <label className="mt-2.5 inline-flex cursor-pointer items-center gap-2 font-semibold text-slate-700">

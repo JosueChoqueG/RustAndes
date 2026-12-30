@@ -7,6 +7,7 @@ import SearchableSelect from '../../components/SearchableSelect';
 import StatusBadge from '../../components/StatusBadge';
 import { useReactiveFilters } from '../../hooks/useReactiveFilters';
 import AdminLayout from '../../layouts/AdminLayout';
+import FormSelect from '../../components/FormSelect';
 import type { AuthUser, Mantenimiento, Paginator } from '../../types';
 
 interface ActivoSummary {
@@ -325,7 +326,7 @@ export default function Mantenimientos({
                             <div className="grid gap-3 sm:grid-cols-2">
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold">Categoría de Activo *</label>
-                                    <select
+                                    <FormSelect
                                         name="mantenible_type"
                                         value={selectedType}
                                         onChange={(e) => setSelectedType(e.target.value)}
@@ -334,11 +335,11 @@ export default function Mantenimientos({
                                         <option value="equipo">Computadora</option>
                                         <option value="impresora">Impresora</option>
                                         <option value="contabillete">Contadora de Billetes</option>
-                                    </select>
+                                    </FormSelect>
                                 </div>
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold">Activo *</label>
-                                    <select
+                                    <FormSelect
                                         name="mantenible_id"
                                         defaultValue={editing?.mantenible_id ?? ''}
                                         required
@@ -350,7 +351,7 @@ export default function Mantenimientos({
                                                 {opt.label}
                                             </option>
                                         ))}
-                                    </select>
+                                    </FormSelect>
                                     {errors.mantenible_id && (
                                         <p className="mt-1 text-xs text-rose-600">{errors.mantenible_id}</p>
                                     )}
@@ -360,7 +361,7 @@ export default function Mantenimientos({
                             <div className="grid gap-3 sm:grid-cols-3">
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold">Tipo Mantenimiento *</label>
-                                    <select
+                                    <FormSelect
                                         name="tipo_mantenimiento"
                                         defaultValue={editing?.tipo_mantenimiento ?? 'Preventivo'}
                                         required
@@ -371,7 +372,7 @@ export default function Mantenimientos({
                                                 {t}
                                             </option>
                                         ))}
-                                    </select>
+                                    </FormSelect>
                                 </div>
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold">Fecha *</label>
@@ -385,7 +386,7 @@ export default function Mantenimientos({
                                 </div>
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold">Técnico</label>
-                                    <select
+                                    <FormSelect
                                         name="tecnico_id"
                                         defaultValue={editing?.tecnico_id ?? ''}
                                         className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
@@ -396,7 +397,7 @@ export default function Mantenimientos({
                                                 {t.name}
                                             </option>
                                         ))}
-                                    </select>
+                                    </FormSelect>
                                 </div>
                             </div>
 

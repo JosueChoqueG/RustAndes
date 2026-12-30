@@ -35,6 +35,7 @@ import StatusBadge from '../../components/StatusBadge';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useReactiveFilters } from '../../hooks/useReactiveFilters';
 import AdminLayout from '../../layouts/AdminLayout';
+import FormSelect from '../../components/FormSelect';
 import type {
     Agencia,
     AuthUser,
@@ -1109,7 +1110,7 @@ export default function Computadoras({
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Tipo de Equipo <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="tipoequipo_id"
                                             defaultValue={editing?.tipoequipo_id ?? ''}
                                             required
@@ -1121,13 +1122,13 @@ export default function Computadoras({
                                                     {t.nombre_tipo}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Oficina <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="oficina_id"
                                             defaultValue={editing?.oficina_id ?? ''}
                                             required
@@ -1139,13 +1140,13 @@ export default function Computadoras({
                                                     {o.nombre_oficina} ({o.agencia?.nombre_agencia ?? 'N/A'})
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Responsable
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="responsable_id"
                                             defaultValue={editing?.responsable_id ?? ''}
                                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
@@ -1156,13 +1157,13 @@ export default function Computadoras({
                                                     {r.nombre_responsable}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Estado <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="estado_equipo"
                                             defaultValue={editing?.estado_equipo ?? 'Operativo'}
                                             required
@@ -1173,7 +1174,7 @@ export default function Computadoras({
                                                     {s}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                 </div>
                             </div>
@@ -1189,7 +1190,7 @@ export default function Computadoras({
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Modelo / Marca <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="modelo_id"
                                             defaultValue={editing?.modelo_id ?? ''}
                                             required
@@ -1201,13 +1202,13 @@ export default function Computadoras({
                                                     {m.marca?.nombre_marca ?? 'N/A'} - {m.nombre_modelo}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Hardware Base <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="hardware_id"
                                             defaultValue={editing?.hardware_id ?? ''}
                                             required
@@ -1220,13 +1221,13 @@ export default function Computadoras({
                                                     {h.tipo_almacenamiento}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Sistema Operativo <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="sistemaoperativo_id"
                                             defaultValue={editing?.sistemaoperativo_id ?? ''}
                                             required
@@ -1238,7 +1239,7 @@ export default function Computadoras({
                                                     {so.nombre_so} {so.edicion} ({so.version})
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
@@ -1314,7 +1315,7 @@ export default function Computadoras({
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             VPN Cusco
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="vpn_cusco"
                                             defaultValue={editing?.vpn_cusco ?? 'No'}
                                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
@@ -1324,13 +1325,13 @@ export default function Computadoras({
                                                     {v}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             VPN Abancay
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="vpn_abancay"
                                             defaultValue={editing?.vpn_abancay ?? 'No'}
                                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
@@ -1340,7 +1341,7 @@ export default function Computadoras({
                                                     {v}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                 </div>
                             </div>
@@ -1493,7 +1494,7 @@ export default function Computadoras({
                                         <label className="mb-1 block font-semibold text-slate-700">
                                             Tipo Mantenimiento <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="tipo_mantenimiento"
                                             defaultValue="Preventivo"
                                             required
@@ -1504,7 +1505,7 @@ export default function Computadoras({
                                                     {t}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block font-semibold text-slate-700">
@@ -1523,7 +1524,7 @@ export default function Computadoras({
                                     </div>
                                     <div>
                                         <label className="mb-1 block font-semibold text-slate-700">Técnico</label>
-                                        <select
+                                        <FormSelect
                                             name="tecnico_id"
                                             defaultValue={currentUser?.id ?? ''}
                                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
@@ -1534,7 +1535,7 @@ export default function Computadoras({
                                                     {tec.name}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                 </div>
 

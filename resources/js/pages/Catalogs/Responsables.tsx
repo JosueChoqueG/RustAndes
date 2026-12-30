@@ -6,6 +6,7 @@ import Pagination from '../../components/Pagination';
 import SearchableSelect from '../../components/SearchableSelect';
 import { useReactiveFilters } from '../../hooks/useReactiveFilters';
 import AdminLayout from '../../layouts/AdminLayout';
+import FormSelect from '../../components/FormSelect';
 import type { Oficina, Paginator, Responsable } from '../../types';
 
 interface Props {
@@ -283,7 +284,7 @@ export default function Responsables({ responsables, oficinas, cargos, filters }
                             </div>
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-slate-700">Oficina</label>
-                                <select
+                                <FormSelect
                                     name="oficina_id"
                                     defaultValue={editing?.oficina_id ?? ''}
                                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -294,7 +295,7 @@ export default function Responsables({ responsables, oficinas, cargos, filters }
                                             {o.nombre_oficina} ({o.agencia?.nombre_agencia})
                                         </option>
                                     ))}
-                                </select>
+                                </FormSelect>
                             </div>
                             <div className="flex justify-end pt-2">
                                 <button

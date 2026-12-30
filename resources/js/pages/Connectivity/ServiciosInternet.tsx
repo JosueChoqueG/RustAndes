@@ -6,6 +6,7 @@ import Pagination from '../../components/Pagination';
 import SearchableSelect from '../../components/SearchableSelect';
 import { useReactiveFilters } from '../../hooks/useReactiveFilters';
 import AdminLayout from '../../layouts/AdminLayout';
+import FormSelect from '../../components/FormSelect';
 import type { Agencia, Oficina, Paginator, ServicioInternet } from '../../types';
 
 interface Props {
@@ -316,7 +317,7 @@ export default function ServiciosInternet({ servicios, oficinas, agencias, filte
                             <div className="grid gap-3 sm:grid-cols-2">
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold">Oficina *</label>
-                                    <select
+                                    <FormSelect
                                         name="oficina_id"
                                         defaultValue={editing?.oficina_id ?? ''}
                                         required
@@ -328,7 +329,7 @@ export default function ServiciosInternet({ servicios, oficinas, agencias, filte
                                                 {o.nombre_oficina} ({o.agencia?.nombre_agencia})
                                             </option>
                                         ))}
-                                    </select>
+                                    </FormSelect>
                                 </div>
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold">Proveedor *</label>
@@ -348,7 +349,7 @@ export default function ServiciosInternet({ servicios, oficinas, agencias, filte
                             <div className="grid gap-3 sm:grid-cols-3">
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold">Tipo de Instalación *</label>
-                                    <select
+                                    <FormSelect
                                         name="tipo_instalacion"
                                         defaultValue={editing?.tipo_instalacion ?? 'Fibra óptica'}
                                         required
@@ -359,7 +360,7 @@ export default function ServiciosInternet({ servicios, oficinas, agencias, filte
                                                 {t}
                                             </option>
                                         ))}
-                                    </select>
+                                    </FormSelect>
                                 </div>
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold">Velocidad Contratada *</label>

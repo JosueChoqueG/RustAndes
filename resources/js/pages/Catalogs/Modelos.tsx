@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal';
 import SearchableSelect from '../../components/SearchableSelect';
 import AdminLayout from '../../layouts/AdminLayout';
+import FormSelect from '../../components/FormSelect';
 import type { Marca, Modelo } from '../../types';
 
 export default function Modelos({ modelos, marcas }: { modelos: Modelo[]; marcas: Marca[] }) {
@@ -169,7 +170,7 @@ export default function Modelos({ modelos, marcas }: { modelos: Modelo[]; marcas
                         <>
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-slate-700">Marca</label>
-                                <select
+                                <FormSelect
                                     name="marca_id"
                                     defaultValue={editing?.marca_id ?? ''}
                                     required
@@ -181,7 +182,7 @@ export default function Modelos({ modelos, marcas }: { modelos: Modelo[]; marcas
                                             {m.nombre_marca}
                                         </option>
                                     ))}
-                                </select>
+                                </FormSelect>
                                 {errors.marca_id && <p className="mt-1 text-xs text-rose-600">{errors.marca_id}</p>}
                             </div>
                             <div>

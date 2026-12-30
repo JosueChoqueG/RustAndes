@@ -34,6 +34,7 @@ import StatusBadge from '../../components/StatusBadge';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useReactiveFilters } from '../../hooks/useReactiveFilters';
 import AdminLayout from '../../layouts/AdminLayout';
+import FormSelect from '../../components/FormSelect';
 import type {
     Agencia,
     AuthUser,
@@ -961,7 +962,7 @@ export default function Contabilletes({
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Oficina <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="oficina_id"
                                             defaultValue={editing?.oficina_id ?? ''}
                                             required
@@ -973,13 +974,13 @@ export default function Contabilletes({
                                                     {o.nombre_oficina} ({o.agencia?.nombre_agencia ?? 'N/A'})
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Responsable
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="responsable_id"
                                             defaultValue={editing?.responsable_id ?? ''}
                                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
@@ -990,7 +991,7 @@ export default function Contabilletes({
                                                     {r.nombre_responsable}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
@@ -1011,7 +1012,7 @@ export default function Contabilletes({
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Marca <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="marca_id"
                                             defaultValue={editing?.marca_id ?? ''}
                                             required
@@ -1023,13 +1024,13 @@ export default function Contabilletes({
                                                     {m.nombre_marca}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Modelo <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="modelo_id"
                                             defaultValue={editing?.modelo_id ?? ''}
                                             required
@@ -1041,7 +1042,7 @@ export default function Contabilletes({
                                                     {m.nombre_modelo} ({m.marca?.nombre_marca ?? ''})
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
@@ -1063,7 +1064,7 @@ export default function Contabilletes({
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
                                             Estado
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="estado_contabilletes"
                                             defaultValue={editing?.estado_contabilletes ?? 'Operativo'}
                                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
@@ -1073,7 +1074,7 @@ export default function Contabilletes({
                                                     {s}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                 </div>
                             </div>
@@ -1249,7 +1250,7 @@ export default function Contabilletes({
                                         <label className="mb-1 block font-semibold text-slate-700">
                                             Tipo Mantenimiento <span className="text-rose-600">*</span>
                                         </label>
-                                        <select
+                                        <FormSelect
                                             name="tipo_mantenimiento"
                                             defaultValue="Preventivo"
                                             required
@@ -1260,7 +1261,7 @@ export default function Contabilletes({
                                                     {t}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                     <div>
                                         <label className="mb-1 block font-semibold text-slate-700">
@@ -1279,7 +1280,7 @@ export default function Contabilletes({
                                     </div>
                                     <div>
                                         <label className="mb-1 block font-semibold text-slate-700">Técnico</label>
-                                        <select
+                                        <FormSelect
                                             name="tecnico_id"
                                             defaultValue={currentUser?.id ?? ''}
                                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
@@ -1290,7 +1291,7 @@ export default function Contabilletes({
                                                     {tec.name}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </FormSelect>
                                     </div>
                                 </div>
 

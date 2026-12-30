@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal';
 import SearchableSelect from '../../components/SearchableSelect';
 import AdminLayout from '../../layouts/AdminLayout';
+import FormSelect from '../../components/FormSelect';
 import type { Hardware } from '../../types';
 
 export default function Hardwares({
@@ -229,7 +230,7 @@ export default function Hardwares({
                                 <label className="mb-1 block text-xs font-semibold text-slate-700">
                                     Tipo de Almacenamiento
                                 </label>
-                                <select
+                                <FormSelect
                                     name="tipo_almacenamiento"
                                     defaultValue={editing?.tipo_almacenamiento ?? 'SSD'}
                                     required
@@ -240,7 +241,7 @@ export default function Hardwares({
                                             {t}
                                         </option>
                                     ))}
-                                </select>
+                                </FormSelect>
                                 {errors.tipo_almacenamiento && (
                                     <p className="mt-1 text-xs text-rose-600">{errors.tipo_almacenamiento}</p>
                                 )}

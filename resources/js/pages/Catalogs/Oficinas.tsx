@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal';
 import SearchableSelect from '../../components/SearchableSelect';
 import AdminLayout from '../../layouts/AdminLayout';
+import FormSelect from '../../components/FormSelect';
 import type { Agencia, Oficina } from '../../types';
 
 export default function Oficinas({ oficinas, agencias }: { oficinas: Oficina[]; agencias: Agencia[] }) {
@@ -185,7 +186,7 @@ export default function Oficinas({ oficinas, agencias }: { oficinas: Oficina[]; 
                         <>
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-slate-700">Agencia</label>
-                                <select
+                                <FormSelect
                                     name="agencia_id"
                                     defaultValue={editing?.agencia_id ?? ''}
                                     required
@@ -197,7 +198,7 @@ export default function Oficinas({ oficinas, agencias }: { oficinas: Oficina[]; 
                                             {a.codigo_agencia} - {a.nombre_agencia}
                                         </option>
                                     ))}
-                                </select>
+                                </FormSelect>
                                 {errors.agencia_id && <p className="mt-1 text-xs text-rose-600">{errors.agencia_id}</p>}
                             </div>
                             <div>
