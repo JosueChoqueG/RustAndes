@@ -3,12 +3,14 @@ use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::numeric::Decimal;
 use laravel::prelude::*;
+use laravel::time::Dates;
 use laravel::time::civil::Date;
 use serde::Serialize;
 
+use crate::actions::mantenimientos;
 use crate::models::{
     Agencia, Computadora, ESTADOS_ACTIVO, Hardware, Marca, Modelo, OPCIONES_VPN, Oficina, Responsable,
-    SistemaOperativo, TipoEquipo, User,
+    SistemaOperativo, TIPOS_MANTENIMIENTO, TipoEquipo, User,
 };
 
 #[laravel::query]
@@ -189,6 +191,9 @@ pub async fn index(_user: Authenticated<User>, Query(filters): Query<Computadora
         .await?
         .appends(&filters);
 
+    let equipo_ids = equipos.items().iter().map(|e| e.id).collect();
+    let mantenimientos_map = mantenimientos::grouped_for("equipo", equipo_ids).await?;
+
     let agencias = Agencia::query().order_by(Agencia::nombre_agencia).get().await?;
     let oficinas = Oficina::query()
         .with(Oficina::agencia)
@@ -210,11 +215,14 @@ pub async fn index(_user: Authenticated<User>, Query(filters): Query<Computadora
         .order_by(Responsable::nombre_responsable)
         .get()
         .await?;
+    let tecnicos = User::query().order_by(User::name).get().await?;
+    let hoy = laravel::now().format("%Y-%m-%d");
 
     Ok(inertia::render(
         "Assets/Computadoras",
         props! {
             equipos,
+            mantenimientos_map,
             filters,
             agencias,
             oficinas,
@@ -223,6 +231,9 @@ pub async fn index(_user: Authenticated<User>, Query(filters): Query<Computadora
             modelos,
             sistemas,
             responsables,
+            tecnicos,
+            hoy,
+            tipos_mantenimiento => TIPOS_MANTENIMIENTO,
             estados => ESTADOS_ACTIVO,
             opciones_vpn => OPCIONES_VPN,
         },

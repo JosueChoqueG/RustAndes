@@ -4,6 +4,7 @@ use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::time::civil::Date;
+use laravel::validation::ValidRequest;
 use serde::Serialize;
 
 use crate::models::{Computadora, Contabillete, Impresora, Mantenimiento, Modelo, TIPOS_MANTENIMIENTO, User};
@@ -196,14 +197,20 @@ pub async fn index(_user: Authenticated<User>, Query(filters): Query<Mantenimien
 
 pub async fn store(
     Authenticated(user): Authenticated<User>,
-    Valid(mut form): Valid<MantenimientoInput>,
+    input: ValidRequest<MantenimientoInput>,
 ) -> laravel::Result<Redirect> {
+    let (mut form, request) = input.into_parts();
+
     if form.tecnico_id.is_none() {
         form.tecnico_id = Some(user.id);
     }
 
     create!(Mantenimiento { ..form }).await?;
     inertia::flash("toast", "Mantenimiento registrado correctamente.")?;
+
+    if request.header("referer").is_some() {
+        return Ok(Redirect::back());
+    }
 
     Ok(redirect!(index))
 }

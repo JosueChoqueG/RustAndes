@@ -1,6 +1,4 @@
-import { Link } from '@inertiajs/react';
-import StatusBadge from '../../components/StatusBadge';
-import AdminLayout from '../../layouts/AdminLayout';
+import HojaVidaLayout, { formatDateDMY, splitWorkLines } from '../../components/HojaVidaLayout';
 import type { Computadora, Mantenimiento } from '../../types';
 
 interface Props {
@@ -10,138 +8,297 @@ interface Props {
     fallas_historial: Mantenimiento[];
 }
 
+const ESTADOS_HOJA: { label: string; matches: string[] }[] = [
+    { label: 'Operativo', matches: ['operativo'] },
+    {
+        label: 'Operativo con Observacion',
+        matches: ['operativo con observacion', 'operativo con observación', 'operativo con observaciones'],
+    },
+    { label: 'En mantenimiento', matches: ['en mantenimiento'] },
+    { label: 'Fuera de servicio', matches: ['fuera de servicio'] },
+    { label: 'De baja', matches: ['de baja', 'baja'] },
+];
+
 export default function ComputadoraHojaVida({ equipo, tecnico, historial_mantenimientos, fallas_historial }: Props) {
+    const oficinaNombre = equipo.oficina?.nombre_oficina ?? 'Abancay';
+    const codigo = equipo.numero_serie || String(equipo.id);
+    const today = new Date().toISOString().slice(0, 10);
+    const pdfFilename = `Hoja-Vida-Equipo-${equipo.numero_serie || equipo.nombre_dispositivo || equipo.id}-${today}`;
+
+    const anioAdquisicion = equipo.fecha_adquisicion ? Number(equipo.fecha_adquisicion.slice(0, 4)) : null;
+    const garantia = anioAdquisicion && anioAdquisicion < 2024 ? 'Sin Garantía' : 'Con Garantía';
+
+    const hostUpper = (equipo.nombre_dispositivo ?? '').toUpperCase();
+    const area = hostUpper.includes('ADMIN')
+        ? 'ADMINISTRACIÓN'
+        : hostUpper.includes('CAJA')
+          ? 'CAJA'
+          : hostUpper.includes('PLAT')
+            ? 'PLATAFORMA'
+            : hostUpper.includes('CRED')
+              ? 'CRÉDITOS'
+              : (equipo.oficina?.nombre_oficina ?? 'N/A');
+
+    const sistemaOperativoCompleto =
+        [equipo.sistema_operativo?.nombre_so, equipo.sistema_operativo?.edicion, equipo.sistema_operativo?.version]
+            .filter(Boolean)
+            .join(' ')
+            .trim() || 'N/A';
+
+    const estadoActualLower = (equipo.estado_equipo ?? 'Operativo').trim().toLowerCase();
+    const ultimoMantenimiento = historial_mantenimientos[0];
+    const observacionesGenerales =
+        ultimoMantenimiento?.observaciones || equipo.observacion || 'No instalar aplicaciones de fuentes no confiables';
+
     return (
-        <AdminLayout
-            title={`Hoja de Vida · ${equipo.nombre_dispositivo}`}
-            actions={
-                <>
-                    <button
-                        type="button"
-                        onClick={() => window.print()}
-                        className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-                    >
-                        🖨 Imprimir / Guardar PDF
-                    </button>
-                    <Link
-                        href="/computadoras"
-                        className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700"
-                    >
-                        ← Volver
-                    </Link>
-                </>
-            }
+        <HojaVidaLayout
+            title={`Hoja de Vida - ${equipo.nombre_dispositivo}`}
+            pdfFilename={pdfFilename}
+            headerTitle="HOJA DE VIDA DE EQUIPOS INFORMÁTICOS"
+            oficina={oficinaNombre}
+            codigo={codigo}
+            tecnico={tecnico}
+            backHref="/computadoras"
         >
-            <div className="mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white p-8 shadow-xs print:border-0 print:shadow-none">
-                <div className="flex items-start justify-between border-b-2 border-slate-900 pb-4">
-                    <div>
-                        <div className="font-display text-xl font-extrabold text-slate-900">
-                            HOJA DE VIDA DE EQUIPO DE CÓMPUTO
-                        </div>
-                        <div className="text-xs text-slate-500">
-                            AndesPC · Unidad de Tecnologías de la Información · Emitido por: {tecnico}
-                        </div>
-                    </div>
-                    <StatusBadge status={equipo.estado_equipo} />
-                </div>
+            {/* 1. DATOS GENERALES DEL EQUIPO */}
+            <div className="hv-section-title">1. DATOS GENERALES DEL EQUIPO</div>
+            <table>
+                <tbody>
+                    <tr>
+                        <th style={{ width: '15%' }}>Tipo Equipo</th>
+                        <td style={{ width: '15%' }} className="hv-text-center">
+                            {equipo.tipo_equipo?.nombre_tipo ?? 'N/A'}
+                        </td>
+                        <th style={{ width: '10%' }}>Marca</th>
+                        <td style={{ width: '20%' }} className="hv-text-center">
+                            {equipo.modelo?.marca?.nombre_marca ?? 'N/A'}
+                        </td>
+                        <th style={{ width: '10%' }}>Modelo</th>
+                        <td style={{ width: '30%' }} className="hv-text-center">
+                            {equipo.modelo?.nombre_modelo ?? 'N/A'}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th style={{ width: '15%' }}>Fecha Adquisición</th>
+                        <td style={{ width: '15%' }} className="hv-text-center">
+                            {formatDateDMY(equipo.fecha_adquisicion)}
+                        </td>
+                        <th style={{ width: '10%' }}>Proveedor</th>
+                        <td style={{ width: '20%' }} className="hv-text-center">
+                            J&amp;C CORP E.I.R.L
+                        </td>
+                        <th style={{ width: '10%' }}>Garantía</th>
+                        <td style={{ width: '30%' }} className="hv-text-center">
+                            {garantia}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th style={{ width: '15%' }}>Número Serie</th>
+                        <td style={{ width: '15%' }} className="hv-text-center">
+                            {equipo.numero_serie || 'N/A'}
+                        </td>
+                        <th style={{ width: '10%' }}>Ubicación</th>
+                        <td style={{ width: '20%' }} className="hv-text-center">
+                            {oficinaNombre}
+                        </td>
+                        <th style={{ width: '10%' }}>Agencia</th>
+                        <td style={{ width: '30%' }} className="hv-text-center">
+                            {equipo.oficina?.agencia?.nombre_agencia ?? 'N/A'}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-                <div className="mt-5 grid grid-cols-2 gap-4 text-xs sm:grid-cols-3">
-                    <div>
-                        <span className="text-slate-500">Nombre de Dispositivo</span>
-                        <div className="font-bold text-slate-900">{equipo.nombre_dispositivo}</div>
-                    </div>
-                    <div>
-                        <span className="text-slate-500">N° Serie</span>
-                        <div className="font-mono font-bold">{equipo.numero_serie ?? 'S/N'}</div>
-                    </div>
-                    <div>
-                        <span className="text-slate-500">Marca / Modelo</span>
-                        <div className="font-semibold">
-                            {equipo.modelo?.marca?.nombre_marca} {equipo.modelo?.nombre_modelo}
-                        </div>
-                    </div>
-                    <div>
-                        <span className="text-slate-500">Tipo de Equipo</span>
-                        <div className="font-semibold">{equipo.tipo_equipo?.nombre_tipo}</div>
-                    </div>
-                    <div>
-                        <span className="text-slate-500">Agencia / Oficina</span>
-                        <div className="font-semibold">
-                            {equipo.oficina?.agencia?.nombre_agencia} · {equipo.oficina?.nombre_oficina}
-                        </div>
-                    </div>
-                    <div>
-                        <span className="text-slate-500">Responsable</span>
-                        <div className="font-semibold">{equipo.responsable?.nombre_responsable ?? 'Sin asignar'}</div>
-                    </div>
-                    <div>
-                        <span className="text-slate-500">Hardware</span>
-                        <div className="font-semibold">
-                            {equipo.hardware?.procesador} · {equipo.hardware?.ram_gb}GB RAM ·{' '}
-                            {equipo.hardware?.almacenamiento_gb}GB {equipo.hardware?.tipo_almacenamiento}
-                        </div>
-                    </div>
-                    <div>
-                        <span className="text-slate-500">Sistema Operativo</span>
-                        <div className="font-semibold">
-                            {equipo.sistema_operativo?.nombre_so} {equipo.sistema_operativo?.edicion} (
-                            {equipo.sistema_operativo?.version})
-                        </div>
-                    </div>
-                    <div>
-                        <span className="text-slate-500">Red (IP / MAC)</span>
-                        <div className="font-mono">
-                            {equipo.direccion_ip ?? '—'} / {equipo.direccion_mac ?? '—'}
-                        </div>
-                    </div>
-                </div>
+            <table>
+                <tbody>
+                    <tr>
+                        <th style={{ width: '20%' }}>Responsable / Área</th>
+                        <td style={{ width: '80%' }} className="hv-text-center">
+                            {equipo.responsable?.nombre_responsable ?? 'N/A'} - {area}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-                <h3 className="mt-7 border-b border-slate-200 pb-1.5 font-display text-sm font-bold text-slate-900">
-                    Historial de Mantenimientos (Últimos 10)
-                </h3>
-                <table className="mt-3 w-full text-left text-xs">
-                    <thead className="bg-slate-100 text-slate-700">
+            {/* 2. CARACTERÍSTICAS TÉCNICAS */}
+            <div className="hv-section-title">2. CARACTERÍSTICAS TÉCNICAS</div>
+            <table>
+                <tbody>
+                    <tr>
+                        <th style={{ width: '15%' }}>Nombre de Host</th>
+                        <td style={{ width: '20%' }} className="hv-text-center">
+                            {equipo.nombre_dispositivo}
+                        </td>
+                        <th style={{ width: '15%' }}>Procesador</th>
+                        <td style={{ width: '22%' }} className="hv-text-center">
+                            {equipo.hardware?.procesador ?? 'N/A'}
+                        </td>
+                        <th style={{ width: '8%' }}>RAM</th>
+                        <td style={{ width: '20%' }} className="hv-text-center">
+                            {equipo.hardware?.ram_gb ?? 'N/A'} GB | DDR4
+                        </td>
+                    </tr>
+                    <tr>
+                        <th style={{ width: '15%' }}>Disco Principal</th>
+                        <td style={{ width: '20%' }} className="hv-text-center">
+                            {equipo.hardware?.tipo_almacenamiento ?? 'SSD'}{' '}
+                            {equipo.hardware?.almacenamiento_gb ?? 'N/A'} GB
+                        </td>
+                        <th style={{ width: '15%' }}>Sistema Operativo</th>
+                        <td style={{ width: '22%' }} className="hv-text-center">
+                            {sistemaOperativoCompleto}
+                        </td>
+                        <th style={{ width: '8%' }}>CPU</th>
+                        <td style={{ width: '20%' }} className="hv-text-center">
+                            {equipo.hardware?.procesador ?? 'N/A'}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th style={{ width: '15%' }}>Disco Secundario</th>
+                        <td style={{ width: '20%' }} className="hv-text-center">
+                            N/A
+                        </td>
+                        <th style={{ width: '15%' }}>Dirección IP</th>
+                        <td style={{ width: '22%' }} className="hv-text-center">
+                            {equipo.direccion_ip || 'N/A'}
+                        </td>
+                        <th style={{ width: '8%' }}>MAC</th>
+                        <td style={{ width: '20%' }} className="hv-text-center">
+                            {equipo.direccion_mac || 'N/A'}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            {/* 3. HISTORIAL DE MANTENIMIENTO */}
+            <div className="hv-section-title">3. HISTORIAL DE MANTENIMIENTO</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style={{ width: '15%' }}>Fecha</th>
+                        <th style={{ width: '15%' }}>Tipo</th>
+                        <th style={{ width: '70%' }}>Descripción del Trabajo realizado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {historial_mantenimientos.length === 0 ? (
                         <tr>
-                            <th className="px-2.5 py-2">Fecha</th>
-                            <th className="px-2.5 py-2">Tipo</th>
-                            <th className="px-2.5 py-2">Descripción</th>
-                            <th className="px-2.5 py-2">Soluciones</th>
+                            <td colSpan={3} className="hv-text-center">
+                                No hay mantenimientos registrados
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                        {historial_mantenimientos.length === 0 && (
-                            <tr>
-                                <td colSpan={4} className="py-4 text-center text-slate-400">
-                                    Sin mantenimientos registrados.
-                                </td>
-                            </tr>
-                        )}
-                        {historial_mantenimientos.map((m) => (
-                            <tr key={m.id}>
-                                <td className="px-2.5 py-2 whitespace-nowrap">{m.fecha_mantenimiento}</td>
-                                <td className="px-2.5 py-2 font-semibold">{m.tipo_mantenimiento}</td>
-                                <td className="px-2.5 py-2">{m.descripcion_mantenimiento}</td>
-                                <td className="px-2.5 py-2">{m.soluciones_aplicadas ?? '—'}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                    ) : (
+                        historial_mantenimientos.map((item) => {
+                            const lines = splitWorkLines(item.descripcion_mantenimiento);
+                            return (
+                                <tr key={item.id}>
+                                    <td className="hv-text-center">{formatDateDMY(item.fecha_mantenimiento)}</td>
+                                    <td className="hv-text-center">{item.tipo_mantenimiento}</td>
+                                    <td>
+                                        <ul>
+                                            {lines.map((trabajo, idx) => (
+                                                <li key={idx}>{trabajo}</li>
+                                            ))}
+                                        </ul>
+                                    </td>
+                                </tr>
+                            );
+                        })
+                    )}
+                </tbody>
+            </table>
 
-                {fallas_historial.length > 0 && (
-                    <>
-                        <h3 className="mt-7 border-b border-slate-200 pb-1.5 font-display text-sm font-bold text-rose-800">
-                            Registro de Fallas Detectadas
-                        </h3>
-                        <ul className="mt-3 space-y-2 text-xs">
-                            {fallas_historial.map((f) => (
-                                <li key={f.id} className="rounded-lg border border-rose-100 bg-rose-50/50 p-2.5">
-                                    <strong>{f.fecha_mantenimiento}:</strong> {f.fallas_detectadas}
-                                </li>
+            {/* 4. REGISTRO DE FALLAS E INCIDENCIAS */}
+            <div className="hv-section-title">4. REGISTRO DE FALLAS E INCIDENCIAS</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style={{ width: '15%' }}>Fecha</th>
+                        <th style={{ width: '35%' }}>Descripción de la falla</th>
+                        <th style={{ width: '50%' }}>Solución Aplicada</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {fallas_historial.length === 0 ? (
+                        <tr>
+                            <td colSpan={3} className="hv-text-center">
+                                No hay fallas registradas
+                            </td>
+                        </tr>
+                    ) : (
+                        fallas_historial.map((falla) => (
+                            <tr key={falla.id}>
+                                <td className="hv-text-center">{formatDateDMY(falla.fecha_mantenimiento)}</td>
+                                <td className="hv-text-center">{falla.fallas_detectadas}</td>
+                                <td>{falla.soluciones_aplicadas || 'No especificada'}</td>
+                            </tr>
+                        ))
+                    )}
+                </tbody>
+            </table>
+
+            {/* 5. ESTADO ACTUAL DEL EQUIPO */}
+            <div className="hv-section-title">5. ESTADO ACTUAL DEL EQUIPO</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style={{ width: '25%' }}>Descripción</th>
+                        <th style={{ width: '10%' }} className="hv-text-center">
+                            Estado
+                        </th>
+                        <th style={{ width: '65%' }}>Observaciones Generales</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            {ESTADOS_HOJA.map((est) => (
+                                <div key={est.label} style={{ marginBottom: '6px' }}>
+                                    {est.label}
+                                </div>
                             ))}
-                        </ul>
-                    </>
-                )}
-            </div>
-        </AdminLayout>
+                        </td>
+                        <td className="hv-text-center">
+                            {ESTADOS_HOJA.map((est) => {
+                                const checked = est.matches.includes(estadoActualLower);
+                                return (
+                                    <div key={est.label} style={{ marginBottom: '4px' }}>
+                                        <input type="radio" readOnly checked={checked} />
+                                    </div>
+                                );
+                            })}
+                        </td>
+                        <td style={{ fontSize: '11.5px', whiteSpace: 'pre-wrap' }}>{observacionesGenerales}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            {/* 6. RESPONSABLES */}
+            <div className="hv-section-title">6. RESPONSABLES</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style={{ width: '20%' }}></th>
+                        <th style={{ width: '32%' }}>NOMBRE Y APELLIDO</th>
+                        <th style={{ width: '28%' }}>CARGO</th>
+                        <th style={{ width: '20%' }}>FIRMA</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style={{ height: '32px' }}>6.1 Ejecutivo TI</td>
+                        <td>{tecnico}</td>
+                        <td className="hv-text-center">Asistente de Infraestructura Informática</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td style={{ height: '32px' }}>6.2 Usuario Asignado</td>
+                        <td>{equipo.responsable?.nombre_responsable ?? 'N/A'}</td>
+                        <td className="hv-text-center">{equipo.responsable?.cargo || 'N/A'}</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </HojaVidaLayout>
     );
 }

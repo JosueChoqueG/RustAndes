@@ -2,11 +2,16 @@ use laravel::db::Builder;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
+use laravel::time::Dates;
 use laravel::time::civil::Date;
 use serde::Serialize;
 
+use crate::actions::mantenimientos;
 use crate::http::handlers::impresoras::resolve_marca_modelo;
-use crate::models::{Agencia, Contabillete, ESTADOS_ACTIVO, Mantenimiento, Marca, Modelo, Oficina, Responsable, User};
+use crate::models::{
+    Agencia, Contabillete, ESTADOS_ACTIVO, Mantenimiento, Marca, Modelo, Oficina, Responsable, TIPOS_MANTENIMIENTO,
+    User,
+};
 
 #[laravel::query]
 #[derive(Clone, Serialize)]
@@ -171,6 +176,9 @@ pub async fn index(_user: Authenticated<User>, Query(filters): Query<Contabillet
         .await?
         .appends(&filters);
 
+    let cont_ids = contabilletes.items().iter().map(|c| c.id).collect();
+    let mantenimientos_map = mantenimientos::grouped_for("contabillete", cont_ids).await?;
+
     let agencias = Agencia::query().order_by(Agencia::nombre_agencia).get().await?;
     let oficinas = Oficina::query()
         .with(Oficina::agencia)
@@ -187,17 +195,23 @@ pub async fn index(_user: Authenticated<User>, Query(filters): Query<Contabillet
         .order_by(Modelo::nombre_modelo)
         .get()
         .await?;
+    let tecnicos = User::query().order_by(User::name).get().await?;
+    let hoy = laravel::now().format("%Y-%m-%d");
 
     Ok(inertia::render(
         "Assets/Contabilletes",
         props! {
             contabilletes,
+            mantenimientos_map,
             filters,
             agencias,
             oficinas,
             responsables,
             marcas,
             modelos,
+            tecnicos,
+            hoy,
+            tipos_mantenimiento => TIPOS_MANTENIMIENTO,
             estados => ESTADOS_ACTIVO,
         },
     ))

@@ -32,6 +32,7 @@ impl inertia::Middleware for HandleInertiaRequests {
     }
 
     fn configure(&self, config: inertia::Config) -> inertia::Config {
-        config.encrypt_history(true)
+        let is_https = laravel::config().app.url.starts_with("https://");
+        config.encrypt_history(is_https)
     }
 }

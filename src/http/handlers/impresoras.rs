@@ -2,12 +2,14 @@ use laravel::db::Builder;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
+use laravel::time::Dates;
 use laravel::time::civil::Date;
 use serde::Serialize;
 
+use crate::actions::mantenimientos;
 use crate::models::{
-    Agencia, ESTADOS_ACTIVO, Impresora, Mantenimiento, Marca, Modelo, Oficina, Responsable, TIPOS_CONEXION_IMPRESORA,
-    User,
+    Agencia, ESTADOS_ACTIVO, ESTADOS_INFORME_EQUIPO, Impresora, Mantenimiento, Marca, Modelo, Oficina, Responsable,
+    TIPOS_CONEXION_IMPRESORA, TIPOS_INFORME_IMPRESORA, TIPOS_MANTENIMIENTO, User,
 };
 
 #[laravel::query]
@@ -210,6 +212,9 @@ pub async fn index(_user: Authenticated<User>, Query(filters): Query<ImpresoraFi
         .await?
         .appends(&filters);
 
+    let imp_ids = impresoras.items().iter().map(|i| i.id).collect();
+    let mantenimientos_map = mantenimientos::grouped_for("impresora", imp_ids).await?;
+
     let agencias = Agencia::query().order_by(Agencia::nombre_agencia).get().await?;
     let oficinas = Oficina::query()
         .with(Oficina::agencia)
@@ -226,17 +231,25 @@ pub async fn index(_user: Authenticated<User>, Query(filters): Query<ImpresoraFi
         .order_by(Modelo::nombre_modelo)
         .get()
         .await?;
+    let tecnicos = User::query().order_by(User::name).get().await?;
+    let hoy = laravel::now().format("%Y-%m-%d");
 
     Ok(inertia::render(
         "Assets/Impresoras",
         props! {
             impresoras,
+            mantenimientos_map,
             filters,
             agencias,
             oficinas,
             responsables,
             marcas,
             modelos,
+            tecnicos,
+            hoy,
+            tipos_mantenimiento => TIPOS_MANTENIMIENTO,
+            tipos_informe => TIPOS_INFORME_IMPRESORA,
+            estados_informe => ESTADOS_INFORME_EQUIPO,
             estados => ESTADOS_ACTIVO,
             tipos_conexion => TIPOS_CONEXION_IMPRESORA,
         },

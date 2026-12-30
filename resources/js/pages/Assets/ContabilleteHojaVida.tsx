@@ -1,6 +1,4 @@
-import { Link } from '@inertiajs/react';
-import StatusBadge from '../../components/StatusBadge';
-import AdminLayout from '../../layouts/AdminLayout';
+import HojaVidaLayout, { formatDateDMY, splitWorkLines } from '../../components/HojaVidaLayout';
 import type { Contabillete, Mantenimiento } from '../../types';
 
 interface Props {
@@ -10,125 +8,282 @@ interface Props {
     fallas_historial: Mantenimiento[];
 }
 
+const ESTADOS_LEGACY = [
+    { label: 'Óptimo', matches: ['optimo', 'óptimo'] },
+    { label: 'Bueno', matches: ['bueno'] },
+    { label: 'Regular', matches: ['regular'] },
+    { label: 'Deficiente', matches: ['deficiente'] },
+    { label: 'De Baja', matches: ['de baja', 'baja'] },
+];
+
+const ESTADOS_ACTIVO = [
+    { label: 'Operativo', matches: ['operativo'] },
+    {
+        label: 'Operativo con Observación',
+        matches: ['operativo con observacion', 'operativo con observación', 'operativo con observaciones'],
+    },
+    { label: 'En mantenimiento', matches: ['en mantenimiento'] },
+    { label: 'Fuera de servicio', matches: ['fuera de servicio'] },
+    { label: 'De Baja', matches: ['baja', 'de baja'] },
+];
+
 export default function ContabilleteHojaVida({
     contabillete,
     tecnico,
     historial_mantenimientos,
     fallas_historial,
 }: Props) {
+    const oficinaNombre = contabillete.oficina?.nombre_oficina ?? 'Abancay';
+    const codigo = contabillete.serie_contabilletes || String(contabillete.id);
+    const today = new Date().toISOString().slice(0, 10);
+    const pdfFilename = `Hoja-Vida-Contabillete-${contabillete.serie_contabilletes || contabillete.id}-${today}`;
+
+    const anioCompra = contabillete.fecha_adquisicion ? Number(contabillete.fecha_adquisicion.slice(0, 4)) : null;
+    const anioActual = new Date().getFullYear();
+    const garantia = anioCompra && anioActual - anioCompra <= 2 ? 'Con Garantía' : 'Sin Garantía';
+
+    const estadoLower = (contabillete.estado_contabilletes ?? '').trim().toLowerCase();
+    const usesLegacyEstados = ['optimo', 'óptimo', 'bueno', 'regular', 'deficiente'].includes(estadoLower);
+    const estadosRows = usesLegacyEstados ? ESTADOS_LEGACY : ESTADOS_ACTIVO;
+
+    const observacionesGenerales = historial_mantenimientos[0]?.observaciones || 'Sin observaciones generales';
+
     return (
-        <AdminLayout
-            title={`Hoja de Vida · Contadora ${contabillete.serie_contabilletes}`}
-            actions={
-                <>
-                    <button
-                        type="button"
-                        onClick={() => window.print()}
-                        className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
-                    >
-                        🖨 Imprimir / Guardar PDF
-                    </button>
-                    <Link
-                        href="/contabilletes"
-                        className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700"
-                    >
-                        ← Volver
-                    </Link>
-                </>
-            }
+        <HojaVidaLayout
+            title={`Hoja de Vida - ${contabillete.serie_contabilletes}`}
+            pdfFilename={pdfFilename}
+            headerTitle="HOJA DE VIDA DE EQUIPOS INFORMÁTICOS (CONTADORA DE BILLETES)"
+            oficina={oficinaNombre}
+            codigo={codigo}
+            tecnico={tecnico}
+            backHref="/contabilletes"
         >
-            <div className="mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white p-8 shadow-xs print:border-0 print:shadow-none">
-                <div className="flex items-start justify-between border-b-2 border-slate-900 pb-4">
-                    <div>
-                        <div className="font-display text-xl font-extrabold text-slate-900">
-                            HOJA DE VIDA · CONTADORA DE BILLETES
-                        </div>
-                        <div className="text-xs text-slate-500">AndesPC · Emitido por: {tecnico}</div>
-                    </div>
-                    <StatusBadge status={contabillete.estado_contabilletes} />
-                </div>
+            {/* 1. DATOS GENERALES DEL EQUIPO */}
+            <div className="hv-section-title">1. DATOS GENERALES DEL EQUIPO</div>
+            <table>
+                <tbody>
+                    <tr>
+                        <th style={{ width: '16%' }}>Tipo de contadora</th>
+                        <td style={{ width: '14%' }} className="hv-text-center">
+                            {contabillete.tipo_contabilletes}
+                        </td>
+                        <th style={{ width: '10%' }}>Marca</th>
+                        <td style={{ width: '20%' }} className="hv-text-center">
+                            {contabillete.marca?.nombre_marca ?? 'N/A'}
+                        </td>
+                        <th style={{ width: '10%' }}>Modelo</th>
+                        <td style={{ width: '30%' }} className="hv-text-center">
+                            {contabillete.modelo?.nombre_modelo ?? 'N/A'}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th style={{ width: '16%' }}>Fecha Adquisición</th>
+                        <td style={{ width: '14%' }} className="hv-text-center">
+                            {formatDateDMY(contabillete.fecha_adquisicion)}
+                        </td>
+                        <th style={{ width: '10%' }}>Proveedor</th>
+                        <td style={{ width: '20%' }} className="hv-text-center">
+                            JHT
+                        </td>
+                        <th style={{ width: '10%' }}>Garantía</th>
+                        <td style={{ width: '30%' }} className="hv-text-center">
+                            {garantia}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th style={{ width: '16%' }}>Número Serie</th>
+                        <td style={{ width: '14%' }} className="hv-text-center">
+                            {contabillete.serie_contabilletes}
+                        </td>
+                        <th style={{ width: '10%' }}>Ubicación</th>
+                        <td style={{ width: '20%' }} className="hv-text-center">
+                            {oficinaNombre}
+                        </td>
+                        <th style={{ width: '10%' }}>Agencia</th>
+                        <td style={{ width: '30%' }} className="hv-text-center">
+                            {contabillete.oficina?.agencia?.nombre_agencia ?? 'N/A'}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-                <div className="mt-5 grid grid-cols-2 gap-4 text-xs sm:grid-cols-3">
-                    <div>
-                        <span className="text-slate-500">Serie</span>
-                        <div className="font-mono font-bold">{contabillete.serie_contabilletes}</div>
-                    </div>
-                    <div>
-                        <span className="text-slate-500">Tipo</span>
-                        <div className="font-semibold">{contabillete.tipo_contabilletes}</div>
-                    </div>
-                    <div>
-                        <span className="text-slate-500">Marca / Modelo</span>
-                        <div className="font-semibold">
-                            {contabillete.marca?.nombre_marca ?? '—'} {contabillete.modelo?.nombre_modelo ?? ''}
-                        </div>
-                    </div>
-                    <div>
-                        <span className="text-slate-500">Agencia / Oficina</span>
-                        <div className="font-semibold">
-                            {contabillete.oficina?.agencia?.nombre_agencia} · {contabillete.oficina?.nombre_oficina}
-                        </div>
-                    </div>
-                    <div>
-                        <span className="text-slate-500">Responsable</span>
-                        <div className="font-semibold">
-                            {contabillete.responsable?.nombre_responsable ?? 'Sin asignar'}
-                        </div>
-                    </div>
-                    <div>
-                        <span className="text-slate-500">Velocidad / Detección</span>
-                        <div className="font-semibold">
-                            {contabillete.velocidad_contabilletes ?? '—'} · {contabillete.tipo_deteccion ?? '—'}
-                        </div>
-                    </div>
-                </div>
+            <table>
+                <tbody>
+                    <tr>
+                        <th style={{ width: '20%' }}>Responsable / Área</th>
+                        <td style={{ width: '80%' }} className="hv-text-center">
+                            {contabillete.responsable?.nombre_responsable ?? 'N/A'}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-                <h3 className="mt-7 border-b border-slate-200 pb-1.5 font-display text-sm font-bold">
-                    Historial de Mantenimientos
-                </h3>
-                <table className="mt-3 w-full text-left text-xs">
-                    <thead className="bg-slate-100">
+            {/* 2. CARACTERÍSTICAS TÉCNICAS */}
+            <div className="hv-section-title">2. CARACTERÍSTICAS TÉCNICAS</div>
+            <table>
+                <tbody>
+                    <tr>
+                        <th style={{ width: '16%' }}>Velocidad Conteo</th>
+                        <td style={{ width: '18%' }} className="hv-text-center">
+                            {contabillete.velocidad_contabilletes || 'N/A'}
+                        </td>
+                        <th style={{ width: '16%' }}>Capacidad Tolva</th>
+                        <td style={{ width: '18%' }} className="hv-text-center">
+                            {contabillete.capacidad_tolva ? `${contabillete.capacidad_tolva} billetes` : 'N/A'}
+                        </td>
+                        <th style={{ width: '16%' }}>Capacidad Bandeja</th>
+                        <td style={{ width: '16%' }} className="hv-text-center">
+                            {contabillete.capacidad_bandeja ? `${contabillete.capacidad_bandeja} billetes` : 'N/A'}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th style={{ width: '16%' }}>Detección de Falsos</th>
+                        <td style={{ width: '18%' }} className="hv-text-center">
+                            {contabillete.tipo_deteccion || 'N/A'}
+                        </td>
+                        <th style={{ width: '16%' }}>Tipo de Pantalla</th>
+                        <td style={{ width: '18%' }} className="hv-text-center">
+                            {contabillete.pantalla_contabilletes || 'N/A'}
+                        </td>
+                        <th style={{ width: '16%' }}>-</th>
+                        <td style={{ width: '16%' }} className="hv-text-center">
+                            -
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            {/* 3. HISTORIAL DE MANTENIMIENTO */}
+            <div className="hv-section-title">3. HISTORIAL DE MANTENIMIENTO</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style={{ width: '14%' }}>Fecha</th>
+                        <th style={{ width: '14%' }}>Tipo</th>
+                        <th style={{ width: '44%' }}>Actividad realizada</th>
+                        <th style={{ width: '28%' }}>Observaciones mantenimiento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {historial_mantenimientos.length === 0 ? (
                         <tr>
-                            <th className="px-2.5 py-2">Fecha</th>
-                            <th className="px-2.5 py-2">Tipo</th>
-                            <th className="px-2.5 py-2">Descripción</th>
-                            <th className="px-2.5 py-2">Soluciones</th>
+                            <td colSpan={4} className="hv-text-center">
+                                No hay mantenimientos registrados
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                        {historial_mantenimientos.length === 0 && (
-                            <tr>
-                                <td colSpan={4} className="py-4 text-center text-slate-400">
-                                    Sin mantenimientos registrados.
-                                </td>
-                            </tr>
-                        )}
-                        {historial_mantenimientos.map((m) => (
-                            <tr key={m.id}>
-                                <td className="px-2.5 py-2">{m.fecha_mantenimiento}</td>
-                                <td className="px-2.5 py-2 font-semibold">{m.tipo_mantenimiento}</td>
-                                <td className="px-2.5 py-2">{m.descripcion_mantenimiento}</td>
-                                <td className="px-2.5 py-2">{m.soluciones_aplicadas ?? '—'}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                    ) : (
+                        historial_mantenimientos.map((item) => {
+                            const lines = splitWorkLines(item.descripcion_mantenimiento);
+                            return (
+                                <tr key={item.id}>
+                                    <td className="hv-text-center">{formatDateDMY(item.fecha_mantenimiento)}</td>
+                                    <td className="hv-text-center">{item.tipo_mantenimiento}</td>
+                                    <td>
+                                        <ul>
+                                            {lines.map((trabajo, idx) => (
+                                                <li key={idx}>{trabajo}</li>
+                                            ))}
+                                        </ul>
+                                    </td>
+                                    <td>{item.observaciones || 'Sin observaciones'}</td>
+                                </tr>
+                            );
+                        })
+                    )}
+                </tbody>
+            </table>
 
-                {fallas_historial.length > 0 && (
-                    <>
-                        <h3 className="mt-7 border-b border-slate-200 pb-1.5 font-display text-sm font-bold text-rose-800">
-                            Fallas Detectadas
-                        </h3>
-                        <ul className="mt-3 space-y-2 text-xs">
-                            {fallas_historial.map((f) => (
-                                <li key={f.id} className="rounded-lg border border-rose-100 bg-rose-50/50 p-2.5">
-                                    <strong>{f.fecha_mantenimiento}:</strong> {f.fallas_detectadas}
-                                </li>
+            {/* 4. REGISTRO DE FALLAS E INCIDENCIAS */}
+            <div className="hv-section-title">4. REGISTRO DE FALLAS E INCIDENCIAS</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style={{ width: '15%' }}>Fecha</th>
+                        <th style={{ width: '35%' }}>Falla detectada</th>
+                        <th style={{ width: '50%' }}>Solución Aplicada</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {fallas_historial.length === 0 ? (
+                        <tr>
+                            <td colSpan={3} className="hv-text-center">
+                                No hay fallas registradas
+                            </td>
+                        </tr>
+                    ) : (
+                        fallas_historial.map((falla) => (
+                            <tr key={falla.id}>
+                                <td className="hv-text-center">{formatDateDMY(falla.fecha_mantenimiento)}</td>
+                                <td className="hv-text-center">{falla.fallas_detectadas}</td>
+                                <td>{falla.soluciones_aplicadas || 'No especificada'}</td>
+                            </tr>
+                        ))
+                    )}
+                </tbody>
+            </table>
+
+            {/* 5. ESTADO ACTUAL DE LA CONTADORA DE BILLETES */}
+            <div className="hv-section-title">5. ESTADO ACTUAL DE LA CONTADORA DE BILLETES</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style={{ width: '25%' }}>Descripción</th>
+                        <th style={{ width: '10%' }} className="hv-text-center">
+                            Estado
+                        </th>
+                        <th style={{ width: '65%' }}>Observaciones Generales</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            {estadosRows.map((est) => (
+                                <div key={est.label} style={{ marginBottom: '6px' }}>
+                                    {est.label}
+                                </div>
                             ))}
-                        </ul>
-                    </>
-                )}
-            </div>
-        </AdminLayout>
+                        </td>
+                        <td className="hv-text-center">
+                            {estadosRows.map((est) => {
+                                const checked = est.matches.includes(estadoLower);
+                                return (
+                                    <div key={est.label} style={{ marginBottom: '4px' }}>
+                                        <input type="radio" readOnly checked={checked} />
+                                    </div>
+                                );
+                            })}
+                        </td>
+                        <td style={{ fontSize: '11.5px', whiteSpace: 'pre-wrap' }}>{observacionesGenerales}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            {/* 6. RESPONSABLES */}
+            <div className="hv-section-title">6. RESPONSABLES</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style={{ width: '20%' }}></th>
+                        <th style={{ width: '32%' }}>NOMBRE Y APELLIDO</th>
+                        <th style={{ width: '28%' }}>CARGO</th>
+                        <th style={{ width: '20%' }}>FIRMA</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style={{ height: '32px' }}>6.1 Ejecutivo TI</td>
+                        <td>{tecnico}</td>
+                        <td className="hv-text-center">Asistente de Infraestructura Informática</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td style={{ height: '32px' }}>6.2 Usuario Asignado</td>
+                        <td>{contabillete.responsable?.nombre_responsable ?? 'N/A'}</td>
+                        <td className="hv-text-center">{contabillete.responsable?.cargo || 'N/A'}</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </HojaVidaLayout>
     );
 }
