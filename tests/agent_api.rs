@@ -54,7 +54,8 @@ async fn agent_ping_and_sync_create_and_update_computadoras_with_audit_log(app: 
             "antivirus": "ESET Endpoint",
             "chassis_type": "Notebook",
             "logged_user": "jchoque",
-            "printers": [{"name": "HP LaserJet TI", "port": "192.168.50.200"}],
+            "origen": "Portable-Exe",
+            "printers": [{"name": "HP LaserJet TI", "port": "192.168.50.200", "is_default": true}],
         }))
         .await
         .assert_ok()
