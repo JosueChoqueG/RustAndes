@@ -7,15 +7,9 @@ use serde_json::{Value, json};
 use crate::actions::agent_sync::{self, AgentSyncPayload, SyncOutcome};
 use crate::config::services::AndesAgent;
 
-#[laravel::query]
-pub struct TokenQuery {
-    pub token: Option<String>,
-}
-
 #[laravel::input]
 #[validate(anyone)]
 pub struct AgentSyncInput {
-    pub token: Option<String>,
     #[validate(required, max_length(100))]
     pub hostname: String,
     #[validate(max_length(100))]
@@ -50,8 +44,8 @@ pub struct AgentSyncInput {
     pub logged_user: Option<String>,
 }
 
-pub async fn show(config: Section<AndesAgent>, Query(query): Query<TokenQuery>, request: Request) -> Response {
-    if !is_valid_token(&config.token, &request, query.token.as_deref()) {
+pub async fn show(config: Section<AndesAgent>, request: Request) -> Response {
+    if !is_valid_token(&config.token, &request) {
         return unauthorized_response();
     }
 
@@ -65,15 +59,10 @@ pub async fn show(config: Section<AndesAgent>, Query(query): Query<TokenQuery>, 
     .into_response()
 }
 
-pub async fn store(
-    config: Section<AndesAgent>,
-    Query(query): Query<TokenQuery>,
-    input: ValidRequest<AgentSyncInput>,
-) -> laravel::Result<Response> {
+pub async fn store(config: Section<AndesAgent>, input: ValidRequest<AgentSyncInput>) -> laravel::Result<Response> {
     let (form, request) = input.into_parts();
-    let fallback_token = form.token.as_deref().or(query.token.as_deref());
 
-    if !is_valid_token(&config.token, &request, fallback_token) {
+    if !is_valid_token(&config.token, &request) {
         return Ok(unauthorized_response());
     }
 
@@ -112,14 +101,13 @@ pub async fn store(
     }
 }
 
-fn is_valid_token(expected: &str, request: &Request, fallback: Option<&str>) -> bool {
+fn is_valid_token(expected: &str, request: &Request) -> bool {
     let provided = request
         .header("x-andes-token")
         .or_else(|| request.bearer_token())
-        .or(fallback)
         .unwrap_or("");
 
-    !provided.is_empty() && constant_time_eq(expected.as_bytes(), provided.as_bytes())
+    !expected.is_empty() && !provided.is_empty() && constant_time_eq(expected.as_bytes(), provided.as_bytes())
 }
 
 fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {

@@ -8,6 +8,6 @@ pub struct Sentry {
 
 #[derive(Debug, Clone, Section)]
 pub struct AndesAgent {
-    #[env("ANDES_AGENT_TOKEN", default = "andes_secret_agent_token_2026")]
+    #[env("ANDES_AGENT_TOKEN", default = "")]
     pub token: String,
 }

@@ -11,6 +11,7 @@ pub fn configure() -> ApplicationBuilder {
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_envs([
             ("APP_ENV", "testing"),
+            ("ANDES_AGENT_TOKEN", "andes_secret_agent_token_2026"),
             ("APP_DEBUG", "true"),
             ("DB_CONNECTION", "sqlite"),
             ("DATABASE_URL", "sqlite::memory:"),

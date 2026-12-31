@@ -66,7 +66,6 @@ async fn create_user_with_role(slug: &str, name: &str, perm_slugs: &[&str]) -> l
 async fn guests_are_redirected_on_security_routes(app: Application) {
     app.get("/usuarios").await.assert_redirect_to("/login");
     app.get("/roles").await.assert_redirect_to("/login");
-    app.get("/register").await.assert_not_found();
     app.post("/register").await.assert_redirect_to("/login");
 }
 

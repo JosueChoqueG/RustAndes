@@ -20,12 +20,19 @@ fn encode_row<'a>(cells: impl IntoIterator<Item = &'a str>) -> String {
         }
         if cell.contains([',', '"', '\n', '\r']) {
             line.push('"');
-            line.push_str(&cell.replace('"', "\"\""));
+            line.push_str(&neutralize_formula(cell).replace('"', "\"\""));
             line.push('"');
         } else {
-            line.push_str(cell);
+            line.push_str(&neutralize_formula(cell));
         }
     }
     line.push_str("\r\n");
     line
+}
+
+fn neutralize_formula(cell: &str) -> String {
+    match cell.chars().next() {
+        Some('=' | '+' | '-' | '@' | '\t' | '\r') => format!("'{cell}"),
+        _ => cell.to_string(),
+    }
 }
